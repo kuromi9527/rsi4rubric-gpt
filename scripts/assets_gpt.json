@@ -1,0 +1,122 @@
+{
+  "cm2": {
+    "kind": "git",
+    "repo": "namezhenzhang/CM2-RLCR-Tool-Agent",
+    "revision": "f2917cae610f02ea5bc3df2a89c8ba48e0036b15"
+  },
+  "harnessrl": {
+    "kind": "git",
+    "repo": "Tongyi-ConvAI/Qwen-Character",
+    "revision": "70adcbbe8ee9cd659299b54d4d9b48f4c28709cc"
+  },
+  "evorubrics": {
+    "kind": "git",
+    "repo": "huangbaixiang100/EvoRubrics",
+    "revision": "ccd607e45f1a14965d66b1d0635be879a74cca77"
+  },
+  "metarubric": {
+    "kind": "git",
+    "repo": "metarubric/metarubric",
+    "revision": "95c45ee800c61da3cbd74b6ebe63b2807ad19937"
+  },
+  "rri": {
+    "kind": "git",
+    "repo": "DDVD233/RRI",
+    "revision": "a35376a29fd987fb65d204924ff4d1495326c49a"
+  },
+  "derl": {
+    "kind": "git",
+    "repo": "sitaocheng/DERL",
+    "revision": "a9cc7e6d78e779a879fca6acf49095f42b906389"
+  },
+  "llm-also": {
+    "kind": "git",
+    "repo": "xcGH-stu/adaptive-marl-signals",
+    "revision": "f84987a11eb3a6b8315eab0a33d91fac72685288"
+  },
+  "arise": {
+    "kind": "git",
+    "repo": "Alibaba-NLP/qqr",
+    "revision": "46639f47911190c906f1dac8509b153e8f6daadf"
+  },
+  "gdpo": {
+    "kind": "git",
+    "repo": "NVlabs/GDPO",
+    "revision": "4ad86b4fbfc5db594f3a2750ff9c39fdc8ee6115"
+  },
+  "tac": {
+    "kind": "git",
+    "repo": "YangYongJin/transfer-aware-curriculum",
+    "revision": "26c4150db34c29255c8ce7c554c983f97f233aae"
+  },
+  "cherrl": {
+    "kind": "git",
+    "repo": "THUAIS-Lab/CHERRL",
+    "revision": "a86d13399107a13bae359557b858fad35a2cdfa7"
+  },
+  "prorubric": {
+    "kind": "git",
+    "repo": "Estrellajer/ProRubric",
+    "revision": "6c1511b1ab8bc0cabf7cea1fb08d4577d6839020"
+  },
+  "bfcl-v4": {
+    "kind": "git",
+    "repo": "ShishirPatil/gorilla",
+    "revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8"
+  },
+  "tau2": {
+    "kind": "git",
+    "repo": "sierra-research/tau2-bench",
+    "revision": "9daa383b5fe51615248e320759c86a9e100ba5fa"
+  },
+  "simple-evals": {
+    "kind": "git",
+    "repo": "openai/simple-evals",
+    "revision": "652c89d0ca9df547706735883097e9537d40dc47"
+  },
+  "travelplanner": {
+    "kind": "git",
+    "repo": "OSU-NLP-Group/TravelPlanner",
+    "revision": "98f73a461676cec96ee24eaf28476e6a0e5bf91e"
+  },
+  "verl": {
+    "kind": "git",
+    "repo": "verl-project/verl",
+    "revision": "8fdc4d3f202f41461f4de9f42a637228e342668b"
+  },
+  "trl": {
+    "kind": "git",
+    "repo": "huggingface/trl",
+    "revision": "c7a29304e7b46f4d9a356e2caf5a54eb7bc81dc2"
+  },
+  "dpo": {
+    "kind": "git",
+    "repo": "eric-mitchell/direct-preference-optimization",
+    "revision": "f8b8c0f49dc92a430bae41585f9d467d3618fe2f"
+  },
+  "cm2-data": {
+    "kind": "dataset",
+    "repo": "namezz/Checklist",
+    "revision": "690834622987d96cd7ab1e8761ae21795a90fb8e"
+  },
+  "travel-data": {
+    "kind": "dataset",
+    "repo": "osunlp/TravelPlanner",
+    "revision": "c0edcef5486863c597a7a070c0fa1860430c6343"
+  },
+  "4b": {
+    "kind": "model",
+    "repo": "Qwen/Qwen3.5-4B",
+    "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+  },
+  "9b": {
+    "kind": "model",
+    "repo": "Qwen/Qwen3.5-9B",
+    "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  },
+  "healthbench": {
+    "kind": "jsonl",
+    "url": "https://openaipublic.blob.core.windows.net/simple-evals/healthbench/2025-05-07-06-14-12_oss_eval.jsonl",
+    "size": 60258154
+  }
+}

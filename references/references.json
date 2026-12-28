@@ -1,0 +1,1477 @@
+{
+  "checked_utc": "2026-12-28",
+  "scope_zh": "公开资料索引。仅核对仓库和所列文件，未据此判定复现成功。blob_sha 标识文件内容，运行版本另见 scripts/assets_gpt.json。",
+  "verified_repositories": [
+    {
+      "id": "A01",
+      "category": "挑选奖励与真实更新后的收益",
+      "name": "DERL",
+      "title": "Dual-Evolving Reinforcement Learning for Automated Reward Design",
+      "arxiv_id": "2512.13399",
+      "publication": "预印本 · v4",
+      "source_url": "https://arxiv.org/abs/2512.13399v4",
+      "venue_url": null,
+      "notes_zh": "先读多分支调度、内层奖励组合及外层更新。对照逐轮继承赢家和重新训练时复用奖励序列。示例脚本是数学任务，旅行工具需适配。",
+      "github_url": "https://github.com/sitaocheng/DERL",
+      "readme_url": "https://github.com/sitaocheng/DERL/blob/main/README.md",
+      "files": [
+        {
+          "path": "grpo_coordinator_population.py",
+          "url": "https://github.com/sitaocheng/DERL/blob/main/grpo_coordinator_population.py",
+          "blob_sha": "ff843936000b56158db23e6e40e6020eac2f60b8"
+        },
+        {
+          "path": "verl/trainer/ppo/ray_trainer.py",
+          "url": "https://github.com/sitaocheng/DERL/blob/main/verl/trainer/ppo/ray_trainer.py",
+          "blob_sha": "81f74692c4656ea4d9899f25990dfd06f08bc08e"
+        },
+        {
+          "path": "verl/utils/reward_score/meta_reward_grpo.py",
+          "url": "https://github.com/sitaocheng/DERL/blob/main/verl/utils/reward_score/meta_reward_grpo.py",
+          "blob_sha": "f52028b3f893f2aded5830067afc6e642ce220c0"
+        },
+        {
+          "path": "eval_vllm.py",
+          "url": "https://github.com/sitaocheng/DERL/blob/main/eval_vllm.py",
+          "blob_sha": "93101ead6419b5b2a32bfc3cf0a73efbf844e28f"
+        },
+        {
+          "path": "examples/grpo_trainer/run_qwen2_5_3b_llm_math_meta_llm_rl_population.sh",
+          "url": "https://github.com/sitaocheng/DERL/blob/main/examples/grpo_trainer/run_qwen2_5_3b_llm_math_meta_llm_rl_population.sh",
+          "blob_sha": "4b640d4b416c08d11ef9f944223fe6d154f851e8"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "A02",
+      "category": "挑选奖励与真实更新后的收益",
+      "name": "LLM-ALSO",
+      "title": "LLM-ALSO: LLM-Driven Adaptive Learning-Signal Optimization for Multi-Agent Reinforcement Learning",
+      "arxiv_id": "2605.29293",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2605.29293",
+      "venue_url": null,
+      "notes_zh": "借鉴按阶段从快照分叉、验证候选后再修改信号的流程。实验对象是协作多智能体，不能直接套用语言模型的开销结论。",
+      "github_url": "https://github.com/xcGH-stu/adaptive-marl-signals",
+      "readme_url": "https://github.com/xcGH-stu/adaptive-marl-signals/blob/main/README.md",
+      "files": [
+        {
+          "path": "src/workflows/stage_conditioned_branching.py",
+          "url": "https://github.com/xcGH-stu/adaptive-marl-signals/blob/main/src/workflows/stage_conditioned_branching.py",
+          "blob_sha": "a3fc32dabbb03be21038d8e1a297d1a1974d83b3"
+        },
+        {
+          "path": "src/workflows/branch_critic_patch.py",
+          "url": "https://github.com/xcGH-stu/adaptive-marl-signals/blob/main/src/workflows/branch_critic_patch.py",
+          "blob_sha": "368f9ba56febeccdd6b0ca4191e610da04d04902"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "A03",
+      "category": "挑选奖励与真实更新后的收益",
+      "name": "ORSO",
+      "title": "ORSO: Accelerating Reward Design via Online Reward Selection and Policy Optimization",
+      "arxiv_id": "2410.13837",
+      "publication": "预印本入口",
+      "source_url": "https://arxiv.org/abs/2410.13837",
+      "venue_url": null,
+      "notes_zh": "实现有试训预算的在线选择基线。按候选消耗的训练步和评估次数记账。",
+      "github_url": "https://github.com/Improbable-AI/orso",
+      "readme_url": "https://github.com/Improbable-AI/orso/blob/main/README.md",
+      "files": [
+        {
+          "path": "src/train_orso_budget.py",
+          "url": "https://github.com/Improbable-AI/orso/blob/main/src/train_orso_budget.py",
+          "blob_sha": "468c9d17fd7b6a24505d81b447bedcace61e1187"
+        },
+        {
+          "path": "src/utils/schedulers.py",
+          "url": "https://github.com/Improbable-AI/orso/blob/main/src/utils/schedulers.py",
+          "blob_sha": "3063f992cfebc814ad4fb688c1ba19d32e10c34b"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "A04",
+      "category": "挑选奖励与真实更新后的收益",
+      "name": "Eureka",
+      "title": "Eureka: Human-Level Reward Design via Coding Large Language Models",
+      "arxiv_id": "2310.12931",
+      "publication": "ICLR 2024 · 作者标注",
+      "source_url": "https://arxiv.org/abs/2310.12931",
+      "venue_url": null,
+      "notes_zh": "读候选奖励代码生成、训练反馈和迭代筛选。借鉴搜索基线，忽略机器人专用依赖。",
+      "github_url": "https://github.com/eureka-research/Eureka",
+      "readme_url": "https://github.com/eureka-research/Eureka/blob/main/README.md",
+      "files": [
+        {
+          "path": "eureka/eureka.py",
+          "url": "https://github.com/eureka-research/Eureka/blob/main/eureka/eureka.py",
+          "blob_sha": "4f99092e073a0bfe3fb42d28d46dd65ad0c84472"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "A05",
+      "category": "挑选奖励与真实更新后的收益",
+      "name": "TAC",
+      "title": "Transferability for General Reasoning: An Automated Curriculum for Multi-Domain RLVR",
+      "arxiv_id": "2606.25178",
+      "publication": "NeurIPS 2026",
+      "source_url": "https://arxiv.org/abs/2606.25178",
+      "venue_url": "https://neurips.cc/virtual/2026/poster/153605",
+      "notes_zh": "用梯度对齐近似迁移收益。原实现选训练域，改为给候选权重排序需单独验证。",
+      "github_url": "https://github.com/YangYongJin/transfer-aware-curriculum",
+      "readme_url": "https://github.com/YangYongJin/transfer-aware-curriculum/blob/master/README.md",
+      "files": [
+        {
+          "path": "verl/utils/auto_curriculum/transfer_metrics.py",
+          "url": "https://github.com/YangYongJin/transfer-aware-curriculum/blob/master/verl/utils/auto_curriculum/transfer_metrics.py",
+          "blob_sha": "53057fd273eef48cc7f188c5ccde10beb3caa8e8"
+        },
+        {
+          "path": "verl/utils/auto_curriculum/priority.py",
+          "url": "https://github.com/YangYongJin/transfer-aware-curriculum/blob/master/verl/utils/auto_curriculum/priority.py",
+          "blob_sha": "9c1280f9c45e898a968766f3d169e45add4a8c86"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "A06",
+      "category": "挑选奖励与真实更新后的收益",
+      "name": "OptimSyn",
+      "title": "Optimsyn: Influence-Guided Rubrics Optimization for Synthetic Data Generation",
+      "arxiv_id": "2604.00536",
+      "publication": "ICLR 2026 · 作者标注",
+      "source_url": "https://arxiv.org/abs/2604.00536",
+      "venue_url": null,
+      "notes_zh": "对照基于影响估计的低成本方案。原问题是合成数据的生成与筛选。",
+      "github_url": "https://github.com/FanZT6/OptimSyn",
+      "readme_url": "https://github.com/FanZT6/OptimSyn/blob/main/README.md",
+      "files": [
+        {
+          "path": "training/influence/collect_grad_reps.py",
+          "url": "https://github.com/FanZT6/OptimSyn/blob/main/training/influence/collect_grad_reps.py",
+          "blob_sha": "9ce412eb0a7ac3f9f3f7ce6d067bb478f5279478"
+        },
+        {
+          "path": "training/influence/optimizer_batch_med.py",
+          "url": "https://github.com/FanZT6/OptimSyn/blob/main/training/influence/optimizer_batch_med.py",
+          "blob_sha": "72c9fbf558a0ea41d8766bbe00a91c9374afc8e4"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "A07",
+      "category": "挑选奖励与真实更新后的收益",
+      "name": "When Errors Can Be Beneficial",
+      "title": "When Errors Can Be Beneficial: A Categorization of Imperfect Rewards for Policy Gradient",
+      "arxiv_id": "2604.25872",
+      "publication": "ICLR 2027 · 作者标注",
+      "source_url": "https://arxiv.org/abs/2604.25872",
+      "venue_url": null,
+      "notes_zh": "研究得分准确性与策略改进为何可能分离。借用准确率度量，另算分叉后的泛化差。",
+      "github_url": "https://github.com/princeton-pli/imperfect-rewards",
+      "readme_url": "https://github.com/princeton-pli/imperfect-rewards/blob/main/README.md",
+      "files": [
+        {
+          "path": "imperfect_rewards/src/imperfect_rewards/metrics/accuracy.py",
+          "url": "https://github.com/princeton-pli/imperfect-rewards/blob/main/imperfect_rewards/src/imperfect_rewards/metrics/accuracy.py",
+          "blob_sha": "899a3a16b494cb111d5529daa918b486dc5a7160"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "B01",
+      "category": "评分项生成、修订与防刷分",
+      "name": "MetaRubric",
+      "title": "MetaRubric: Learning to Reward for Rubric-Based Reinforcement Learning",
+      "arxiv_id": "2610.02824",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2610.02824",
+      "venue_url": null,
+      "notes_zh": "读分段训练、权重更新与文本修订。优先借用版本记录，先关掉文本和裁判变化。",
+      "github_url": "https://github.com/metarubric/metarubric",
+      "readme_url": "https://github.com/metarubric/metarubric/blob/main/README.md",
+      "files": [
+        {
+          "path": "scripts/run_segment.sh",
+          "url": "https://github.com/metarubric/metarubric/blob/main/scripts/run_segment.sh",
+          "blob_sha": "57accec1c82765cd8c7454922ad9199f67cb918e"
+        },
+        {
+          "path": "scripts/outer_boundary.py",
+          "url": "https://github.com/metarubric/metarubric/blob/main/scripts/outer_boundary.py",
+          "blob_sha": "81ea9cc172fae4830c7bb1228b9a2ae48b536743"
+        },
+        {
+          "path": "src/metarubrics/weights.py",
+          "url": "https://github.com/metarubric/metarubric/blob/main/src/metarubrics/weights.py",
+          "blob_sha": "960f0c3ec4b68f722e8d4c480f58357c09b71431"
+        },
+        {
+          "path": "src/metarubrics/revisions.py",
+          "url": "https://github.com/metarubric/metarubric/blob/main/src/metarubrics/revisions.py",
+          "blob_sha": "8a5166ee23733463f866809787e8d0ab5426146f"
+        }
+      ],
+      "openreview_url": "https://openreview.net/forum?id=teQ0g1nExw"
+    },
+    {
+      "id": "B02",
+      "category": "评分项生成、修订与防刷分",
+      "name": "RRI",
+      "title": "Recursive Reward Improvement via Adversarial Meta-Prompt Evolution",
+      "arxiv_id": "2610.21040",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2610.21040",
+      "venue_url": null,
+      "notes_zh": "读攻击、修订到元提示词更新的串联。比较修补漏洞和真实训练后收益这两种反馈。区分 HealthBench Professional 与普通版。",
+      "github_url": "https://github.com/DDVD233/RRI",
+      "readme_url": "https://github.com/DDVD233/RRI/blob/main/README.md",
+      "files": [
+        {
+          "path": "scripts/self_evolving/train/rri_pipeline.sh",
+          "url": "https://github.com/DDVD233/RRI/blob/main/scripts/self_evolving/train/rri_pipeline.sh",
+          "blob_sha": "b920420b2f33a546019a47a9f20ffac8cdd59b18"
+        },
+        {
+          "path": "scripts/self_evolving/train/run_rri.sh",
+          "url": "https://github.com/DDVD233/RRI/blob/main/scripts/self_evolving/train/run_rri.sh",
+          "blob_sha": "8f2b323c40dd10bb39cd25ae5adcd4872bf31844"
+        },
+        {
+          "path": "verl/utils/reward_score/reward_evolution.py",
+          "url": "https://github.com/DDVD233/RRI/blob/main/verl/utils/reward_score/reward_evolution.py",
+          "blob_sha": "b2089453026b77b85be106318a1b1ce690173a85"
+        },
+        {
+          "path": "scripts/self_evolving/eval/preprocess_healthbench_professional.py",
+          "url": "https://github.com/DDVD233/RRI/blob/main/scripts/self_evolving/eval/preprocess_healthbench_professional.py",
+          "blob_sha": "a3a74929b12d1755a36aefa2b0396d6041c23647"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "B03",
+      "category": "评分项生成、修订与防刷分",
+      "name": "ARISE-RL",
+      "title": "ARISE-RL: Agentic Rubric-Grounded Iterative Self-Evolution with Reinforcement Learning",
+      "arxiv_id": "2609.01058",
+      "publication": "ICLR 2027 · 作者标注",
+      "source_url": "https://arxiv.org/abs/2609.01058",
+      "venue_url": null,
+      "notes_zh": "旅行场景的两套启动配置，观察工具反馈如何进入生成器和解题器。依赖 slime、数据与服务，先固定题目。",
+      "github_url": "https://github.com/Alibaba-NLP/qqr",
+      "readme_url": "https://github.com/Alibaba-NLP/qqr/blob/main/README.md",
+      "files": [
+        {
+          "path": "scripts/arise_rl_generator/travel/run-qwen3.5-9B.sh",
+          "url": "https://github.com/Alibaba-NLP/qqr/blob/main/scripts/arise_rl_generator/travel/run-qwen3.5-9B.sh",
+          "blob_sha": "14170bb1b8e54264da99946d7d31f89ca53ad112"
+        },
+        {
+          "path": "scripts/arise_rl_solver/travel/run-qwen3.5-9B.sh",
+          "url": "https://github.com/Alibaba-NLP/qqr/blob/main/scripts/arise_rl_solver/travel/run-qwen3.5-9B.sh",
+          "blob_sha": "2122a3a6e742255baf549c881797d1cd9c900ade"
+        }
+      ],
+      "openreview_url": "https://openreview.net/forum?id=NGw5SOukHy"
+    },
+    {
+      "id": "B04",
+      "category": "评分项生成、修订与防刷分",
+      "name": "EvoRubrics（复数）",
+      "title": "EvoRubrics: Dynamic Rubrics as Rewards via Adversarial Co-Evolution for LLM Reinforcement Learning",
+      "arxiv_id": "2606.23038",
+      "publication": "Findings of EMNLP 2026",
+      "source_url": "https://arxiv.org/abs/2606.23038",
+      "venue_url": "https://aclanthology.org/2026.findings-emnlp.2273/",
+      "notes_zh": "读联合训练脚本和评审调用。复现时与单数 EvoRubric 分开命名。",
+      "github_url": "https://github.com/huangbaixiang100/EvoRubrics",
+      "readme_url": "https://github.com/huangbaixiang100/EvoRubrics/blob/main/README.md",
+      "files": [
+        {
+          "path": "scripts/run_unified_self_supervise.sh",
+          "url": "https://github.com/huangbaixiang100/EvoRubrics/blob/main/scripts/run_unified_self_supervise.sh",
+          "blob_sha": "5694e0838f5e6c847faaab5c8eb1165a0b452c22"
+        },
+        {
+          "path": "evorubric-main/llm_evaluator.py",
+          "url": "https://github.com/huangbaixiang100/EvoRubrics/blob/main/evorubric-main/llm_evaluator.py",
+          "blob_sha": "10c385b5213c0c5b2b17122efafb20634dcab625"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "B05",
+      "category": "评分项生成、修订与防刷分",
+      "name": "ProRubric",
+      "title": "Scoring Higher, Answering Worse: Mitigating Reward Hacking in Rubric-Based RL via Protocol-Level Rubrics",
+      "arxiv_id": "2609.38847",
+      "publication": "ICLR 2027 · 作者标注",
+      "source_url": "https://arxiv.org/abs/2609.38847",
+      "venue_url": null,
+      "notes_zh": "对照逐项相加与协议级聚合，检查堆满容易项能否掩盖关键失败。",
+      "github_url": "https://github.com/Estrellajer/ProRubric",
+      "readme_url": "https://github.com/Estrellajer/ProRubric/blob/main/README.md",
+      "files": [
+        {
+          "path": "reward/rubric_judge.py",
+          "url": "https://github.com/Estrellajer/ProRubric/blob/main/reward/rubric_judge.py",
+          "blob_sha": "66d482c0fcef4275b378b1330f8b40fbd424d5fe"
+        },
+        {
+          "path": "generate/generate_dimensions.py",
+          "url": "https://github.com/Estrellajer/ProRubric/blob/main/generate/generate_dimensions.py",
+          "blob_sha": "e53096cec0d1e3eb3713aed76ba1b42061647a8d"
+        },
+        {
+          "path": "smoke.py",
+          "url": "https://github.com/Estrellajer/ProRubric/blob/main/smoke.py",
+          "blob_sha": "22bdd60004b780714688de14aec1d74d9bc82afb"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "B06",
+      "category": "评分项生成、修订与防刷分",
+      "name": "CHERRL",
+      "title": "Reproducing, Analyzing, and Detecting Reward Hacking in Rubric-Based Reinforcement Learning",
+      "arxiv_id": "2606.04923",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2606.04923",
+      "venue_url": null,
+      "notes_zh": "用多裁判分歧检查训练打分的漏洞。第二个入口为检测说明。",
+      "github_url": "https://github.com/THUAIS-Lab/CHERRL",
+      "readme_url": "https://github.com/THUAIS-Lab/CHERRL/blob/main/README.md",
+      "files": [
+        {
+          "path": "verl/utils/reward_score/judge_ensemble.py",
+          "url": "https://github.com/THUAIS-Lab/CHERRL/blob/main/verl/utils/reward_score/judge_ensemble.py",
+          "blob_sha": "50c52d9ac65cfaa0f1f62fcacb1f3d9822a13ba2"
+        },
+        {
+          "path": "detection/README.md",
+          "url": "https://github.com/THUAIS-Lab/CHERRL/blob/main/detection/README.md",
+          "blob_sha": "c898d7cb75f64b6cdb96b1f150fb770929e9bead"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "B07",
+      "category": "评分项生成、修订与防刷分",
+      "name": "ARCO",
+      "title": "ARCO: Adaptive Rubrics with Co-Evolution for Multi-Step LLM-Based Agents",
+      "arxiv_id": "2606.21262",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2606.21262",
+      "venue_url": null,
+      "notes_zh": "多步智能体的自适应评分。可用来研究中间动作与整条轨迹的信用分配。",
+      "github_url": "https://github.com/zihangtian/ARCO",
+      "readme_url": "https://github.com/zihangtian/ARCO/blob/main/README.md",
+      "files": [
+        {
+          "path": "scripts/rl_train.py",
+          "url": "https://github.com/zihangtian/ARCO/blob/main/scripts/rl_train.py",
+          "blob_sha": "f178bb73f102b9d70b204163cb32c61c334a2272"
+        },
+        {
+          "path": "src/training/dual_head_mu.py",
+          "url": "https://github.com/zihangtian/ARCO/blob/main/src/training/dual_head_mu.py",
+          "blob_sha": "6eb36e3e6be1fd92fd242a2e619e444f7eb7aad7"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "B08",
+      "category": "评分项生成、修订与防刷分",
+      "name": "Skill Self-Play",
+      "title": "Skill Self-Play: Pushing the Frontier of LLM Capability with Co-Evolving Skills",
+      "arxiv_id": "2607.22529",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2607.22529",
+      "venue_url": null,
+      "notes_zh": "工具调用技能与评分的共同演化。该仓库对应 Skill Self-Play，另见 H06 的 DecoEvo。",
+      "github_url": "https://github.com/Qwen-Applications/skill-self-play",
+      "readme_url": "https://github.com/Qwen-Applications/skill-self-play/blob/main/README.md",
+      "files": [
+        {
+          "path": "train-tool-call-skill-qwen3-4b.sh",
+          "url": "https://github.com/Qwen-Applications/skill-self-play/blob/main/train-tool-call-skill-qwen3-4b.sh",
+          "blob_sha": "ccdad593b5fe8aed80a394b4b72f8f63de8505d6"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "C01",
+      "category": "多轮工具、奖励聚合与自我改进",
+      "name": "CM2",
+      "title": "CM2: Reinforcement Learning with Checklist Rewards for Multi-Turn and Multi-Step Agentic Tool Use",
+      "arxiv_id": "2602.12268",
+      "publication": "NeurIPS 2026",
+      "source_url": "https://arxiv.org/abs/2602.12268",
+      "venue_url": "https://neurips.cc/virtual/2026/poster/152001",
+      "notes_zh": "借用多轮工具调用 checklist 和训练入口。评测脚本发布状态需另外核对，不能据此宣称已跑通全套。",
+      "github_url": "https://github.com/namezhenzhang/CM2-RLCR-Tool-Agent",
+      "readme_url": "https://github.com/namezhenzhang/CM2-RLCR-Tool-Agent/blob/main/README.md",
+      "files": [
+        {
+          "path": "pipeline/run.sh",
+          "url": "https://github.com/namezhenzhang/CM2-RLCR-Tool-Agent/blob/main/pipeline/run.sh",
+          "blob_sha": "f84508fd93351a2e1ba4e950333043e54fa7cced"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "C02",
+      "category": "多轮工具、奖励聚合与自我改进",
+      "name": "ToolRL",
+      "title": "ToolRL: Reward is All Tool Learning Needs",
+      "arxiv_id": "2504.13958",
+      "publication": "NeurIPS 2025",
+      "source_url": "https://arxiv.org/abs/2504.13958",
+      "venue_url": "https://papers.neurips.cc/paper_files/paper/2025/hash/97c5b2707228e7e3fb67e4ecc2e0e607-Abstract-Conference.html",
+      "notes_zh": "构建固定工具调用奖励的 GRPO 对照，单独检查格式、参数和执行结果。",
+      "github_url": "https://github.com/qiancheng0/ToolRL",
+      "readme_url": "https://github.com/qiancheng0/ToolRL/blob/main/README.md",
+      "files": [
+        {
+          "path": "train_grpo.sh",
+          "url": "https://github.com/qiancheng0/ToolRL/blob/main/train_grpo.sh",
+          "blob_sha": "41d85a7c0e65059a662432f3f4367c41471655c2"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "C03",
+      "category": "多轮工具、奖励聚合与自我改进",
+      "name": "GDPO",
+      "title": "GDPO: Group reward-Decoupled Normalization Policy Optimization for Multi-reward RL Optimization",
+      "arxiv_id": "2601.05242",
+      "publication": "ICML 2026 · NVIDIA 技术报告",
+      "source_url": "https://arxiv.org/abs/2601.05242",
+      "venue_url": "https://proceedings.mlr.press/v306/liu26aa.html",
+      "notes_zh": "对比先分项标准化再聚合与先聚合再标准化，排除奖励尺度造成的假收益。",
+      "github_url": "https://github.com/NVlabs/GDPO",
+      "readme_url": "https://github.com/NVlabs/GDPO/blob/main/README.md",
+      "files": [
+        {
+          "path": "verl-GDPO/verl/trainer/ppo/ray_trainer.py",
+          "url": "https://github.com/NVlabs/GDPO/blob/main/verl-GDPO/verl/trainer/ppo/ray_trainer.py",
+          "blob_sha": "bd201fa7d9fb08cfc2c66de9347620142a4e694f"
+        },
+        {
+          "path": "trl-GDPO/trl-0.18.0-gdpo/trl/trainer/grpo_trainer.py",
+          "url": "https://github.com/NVlabs/GDPO/blob/main/trl-GDPO/trl-0.18.0-gdpo/trl/trainer/grpo_trainer.py",
+          "blob_sha": "7058c2f2359e8fd1268816f013b3edefeb259ffa"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "C04",
+      "category": "多轮工具、奖励聚合与自我改进",
+      "name": "CorrGRPO",
+      "title": "CorrGRPO: Correlation-Normalized GRPO for Multi-Reward Learning",
+      "arxiv_id": "2609.36820",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2609.36820",
+      "venue_url": null,
+      "notes_zh": "记录评分项相关性，检查重复的奖励项是否被隐式加权。",
+      "github_url": "https://github.com/HKUST-KnowComp/CorrGRPO",
+      "readme_url": "https://github.com/HKUST-KnowComp/CorrGRPO/blob/main/README.md",
+      "files": [
+        {
+          "path": "verl/trainer/ppo/core_algos.py",
+          "url": "https://github.com/HKUST-KnowComp/CorrGRPO/blob/main/verl/trainer/ppo/core_algos.py",
+          "blob_sha": "62c3d116308c7cd76b03309b9219fbd321a717cd"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "C05",
+      "category": "多轮工具、奖励聚合与自我改进",
+      "name": "PRIME",
+      "title": "Process Reinforcement through Implicit Rewards",
+      "arxiv_id": "2502.01456",
+      "publication": "技术报告",
+      "source_url": "https://arxiv.org/abs/2502.01456",
+      "venue_url": null,
+      "notes_zh": "对照隐式过程奖励与显式评分项，检查过程信号怎样进入策略优势。",
+      "github_url": "https://github.com/PRIME-RL/PRIME",
+      "readme_url": "https://github.com/PRIME-RL/PRIME/blob/main/README.md",
+      "files": [
+        {
+          "path": "training/verl/trainer/ppo/core_algos.py",
+          "url": "https://github.com/PRIME-RL/PRIME/blob/main/training/verl/trainer/ppo/core_algos.py",
+          "blob_sha": "c63b1979959628ce3cffd6f9b04e4fd904dd04f7"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "C06",
+      "category": "多轮工具、奖励聚合与自我改进",
+      "name": "SPPO",
+      "title": "SPPO: Sequence-Level PPO for Long-Horizon Reasoning Tasks",
+      "arxiv_id": "2604.08865",
+      "publication": "ACL 2026 · 作者标注",
+      "source_url": "https://arxiv.org/abs/2604.08865",
+      "venue_url": null,
+      "notes_zh": "长推理的序列级更新配置。适合在轨迹长度差异很大时做额外控制。",
+      "github_url": "https://github.com/sustech-nlp/SPPO",
+      "readme_url": "https://github.com/sustech-nlp/SPPO/blob/main/README.md",
+      "files": [
+        {
+          "path": "run_scripts/run_R1-7B_DAPO_SEQUENCE.sh",
+          "url": "https://github.com/sustech-nlp/SPPO/blob/main/run_scripts/run_R1-7B_DAPO_SEQUENCE.sh",
+          "blob_sha": "182bc9d8a39e42f4d9f79eb1a006180764d2a0a1"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "C07",
+      "category": "多轮工具、奖励聚合与自我改进",
+      "name": "Hyperagents",
+      "title": "Hyperagents",
+      "arxiv_id": "2603.19461",
+      "publication": "技术报告",
+      "source_url": "https://arxiv.org/abs/2603.19461",
+      "venue_url": null,
+      "notes_zh": "拆开执行任务和修改改进过程这两层。为 RSI 设计同起点、替换改进器的测试。",
+      "github_url": "https://github.com/facebookresearch/HyperAgents",
+      "readme_url": "https://github.com/facebookresearch/HyperAgents/blob/main/README.md",
+      "files": [
+        {
+          "path": "meta_agent.py",
+          "url": "https://github.com/facebookresearch/HyperAgents/blob/main/meta_agent.py",
+          "blob_sha": "3cd4572c8c495d21b28d9b87e95d1ca04aae584e"
+        },
+        {
+          "path": "generate_loop.py",
+          "url": "https://github.com/facebookresearch/HyperAgents/blob/main/generate_loop.py",
+          "blob_sha": "d8fdcd7a95012ec882b44f367741ec370ce493b8"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "C08",
+      "category": "多轮工具、奖励聚合与自我改进",
+      "name": "GEPA",
+      "title": "GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning",
+      "arxiv_id": "2507.19457",
+      "publication": "ICLR 2026 Oral · 作者标注",
+      "source_url": "https://arxiv.org/abs/2507.19457",
+      "venue_url": null,
+      "notes_zh": "给文本改写阶段提供无需训练生成器参数的搜索基线，按实际调用数对齐预算。",
+      "github_url": "https://github.com/gepa-ai/gepa",
+      "readme_url": "https://github.com/gepa-ai/gepa/blob/main/README.md",
+      "files": [
+        {
+          "path": "src/gepa/core/engine.py",
+          "url": "https://github.com/gepa-ai/gepa/blob/main/src/gepa/core/engine.py",
+          "blob_sha": "cf25bf661fb59a8cb164da15e46a6557b0fea88b"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "D01",
+      "category": "任务环境与独立评测",
+      "name": "TravelPlanner",
+      "title": "TravelPlanner: A Benchmark for Real-World Planning with Language Agents",
+      "arxiv_id": "2402.01622",
+      "publication": "ICML 2024",
+      "source_url": "https://arxiv.org/abs/2402.01622",
+      "venue_url": "https://proceedings.mlr.press/v235/xie24j.html",
+      "notes_zh": "先借鉴硬约束和评测字段。固定工具快照，另造训练题，公开测试题不用于选奖励。",
+      "github_url": "https://github.com/OSU-NLP-Group/TravelPlanner",
+      "readme_url": "https://github.com/OSU-NLP-Group/TravelPlanner/blob/main/README.md",
+      "files": [
+        {
+          "path": "evaluation/hard_constraint.py",
+          "url": "https://github.com/OSU-NLP-Group/TravelPlanner/blob/main/evaluation/hard_constraint.py",
+          "blob_sha": "d1abf33538fed2f0f79ae545c592c1c09de2b778"
+        },
+        {
+          "path": "evaluation/eval.py",
+          "url": "https://github.com/OSU-NLP-Group/TravelPlanner/blob/main/evaluation/eval.py",
+          "blob_sha": "6e104b3781a6795f49353836b313af3a4c1c5008"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "D02",
+      "category": "任务环境与独立评测",
+      "name": "BFCL / Gorilla",
+      "title": "The Berkeley Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models",
+      "arxiv_id": null,
+      "publication": "ICML 2025",
+      "source_url": "https://proceedings.mlr.press/v267/patil25a.html",
+      "venue_url": null,
+      "notes_zh": "读函数调用和多轮评测调度。论文对应 BFCL 系列，V4 需另对照榜单与包版本。",
+      "github_url": "https://github.com/ShishirPatil/gorilla",
+      "readme_url": "https://github.com/ShishirPatil/gorilla/blob/main/README.md",
+      "files": [
+        {
+          "path": "berkeley-function-call-leaderboard/bfcl_eval/eval_checker/eval_runner.py",
+          "url": "https://github.com/ShishirPatil/gorilla/blob/main/berkeley-function-call-leaderboard/bfcl_eval/eval_checker/eval_runner.py",
+          "blob_sha": "2d5c41aac41cd2f1caedf741fb01dfdfd57b1990"
+        }
+      ],
+      "version_url": "https://gorilla.cs.berkeley.edu/leaderboard.html",
+      "openreview_url": null
+    },
+    {
+      "id": "D03",
+      "category": "任务环境与独立评测",
+      "name": "τ²-bench",
+      "title": "$τ^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment",
+      "arxiv_id": "2506.07982",
+      "publication": "论文",
+      "source_url": "https://arxiv.org/abs/2506.07982",
+      "venue_url": null,
+      "notes_zh": "从多轮交互后的环境状态核对成败。记录模拟用户、随机种子及数据版本。",
+      "github_url": "https://github.com/sierra-research/tau2-bench",
+      "readme_url": "https://github.com/sierra-research/tau2-bench/blob/main/README.md",
+      "files": [
+        {
+          "path": "src/tau2/run.py",
+          "url": "https://github.com/sierra-research/tau2-bench/blob/main/src/tau2/run.py",
+          "blob_sha": "92cb3f7465487cda095c788bd1dc2df3b4a82331"
+        },
+        {
+          "path": "src/tau2/evaluator/evaluator.py",
+          "url": "https://github.com/sierra-research/tau2-bench/blob/main/src/tau2/evaluator/evaluator.py",
+          "blob_sha": "782b294cc7bfe90460dd227dda25def03fddc14f"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "D04",
+      "category": "任务环境与独立评测",
+      "name": "HealthBench",
+      "title": "HealthBench",
+      "arxiv_id": null,
+      "publication": "OpenAI 技术报告",
+      "source_url": "https://openai.com/index/healthbench/",
+      "venue_url": null,
+      "notes_zh": "官方历史评测入口。仓库已停止常规更新，保留这一实现。用独立裁判复核开放题。",
+      "github_url": "https://github.com/openai/simple-evals",
+      "readme_url": "https://github.com/openai/simple-evals/blob/main/README.md",
+      "files": [
+        {
+          "path": "healthbench_eval.py",
+          "url": "https://github.com/openai/simple-evals/blob/main/healthbench_eval.py",
+          "blob_sha": "858a142b52f0b393a08d4b9d68bd1d1aee27b58c"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "E01",
+      "category": "代码生成、修复与测试数据",
+      "name": "Code-A1",
+      "title": "Code-A1: Adversarial Evolving of Code LLM and Test LLM via Reinforcement Learning",
+      "arxiv_id": "2603.15611",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2603.15611",
+      "venue_url": null,
+      "notes_zh": "读解题模型与生成测试模型的奖励。把可见测试、生成测试和最终隐藏测试分开。",
+      "github_url": "https://github.com/ZJU-REAL/Code-A1",
+      "readme_url": "https://github.com/ZJU-REAL/Code-A1/blob/main/README.md",
+      "files": [
+        {
+          "path": "Code-A1/code/rl/reward.py",
+          "url": "https://github.com/ZJU-REAL/Code-A1/blob/main/Code-A1/code/rl/reward.py",
+          "blob_sha": "d32cc9f74bccf03ab410b4919de59f758d1cebe0"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "E02",
+      "category": "代码生成、修复与测试数据",
+      "name": "SWE-smith",
+      "title": "SWE-smith: Scaling Data for Software Engineering Agents",
+      "arxiv_id": "2504.21798",
+      "publication": "NeurIPS 2025 D&B · 作者标注",
+      "source_url": "https://arxiv.org/abs/2504.21798",
+      "venue_url": null,
+      "notes_zh": "参考合成仓库级修复任务和执行判分。按仓库划分数据，排除同源补丁泄漏。",
+      "github_url": "https://github.com/SWE-bench/SWE-smith",
+      "readme_url": "https://github.com/SWE-bench/SWE-smith/blob/main/README.md",
+      "files": [
+        {
+          "path": "swesmith/harness/eval.py",
+          "url": "https://github.com/SWE-bench/SWE-smith/blob/main/swesmith/harness/eval.py",
+          "blob_sha": "78678a240cb516de5708cace27bb7c08ea65bda5"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "E03",
+      "category": "代码生成、修复与测试数据",
+      "name": "SWE-bench",
+      "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+      "arxiv_id": "2310.06770",
+      "publication": "ICLR 2024 · 作者标注",
+      "source_url": "https://arxiv.org/abs/2310.06770",
+      "venue_url": null,
+      "notes_zh": "用隔离环境运行修复评估，分开统计原有用例回归和新失败用例修复。",
+      "github_url": "https://github.com/SWE-bench/SWE-bench",
+      "readme_url": "https://github.com/SWE-bench/SWE-bench/blob/main/README.md",
+      "files": [
+        {
+          "path": "swebench/harness/run_evaluation.py",
+          "url": "https://github.com/SWE-bench/SWE-bench/blob/main/swebench/harness/run_evaluation.py",
+          "blob_sha": "bf9680f8d910f274ffbba35d57ec5d0e47a96243"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "E04",
+      "category": "代码生成、修复与测试数据",
+      "name": "SWE-Gym",
+      "title": "Training Software Engineering Agents and Verifiers with SWE-Gym",
+      "arxiv_id": "2412.21139",
+      "publication": "ICML 2025",
+      "source_url": "https://arxiv.org/abs/2412.21139",
+      "venue_url": "https://proceedings.mlr.press/v267/pan25g.html",
+      "notes_zh": "训练独立验证器的入口。可对照“验证器选得准”和“奖励教得好”。",
+      "github_url": "https://github.com/SWE-Gym/SWE-Gym",
+      "readme_url": "https://github.com/SWE-Gym/SWE-Gym/blob/main/README.md",
+      "files": [
+        {
+          "path": "scripts/training/openhands/train_unsloth_qwen25coder_32b_verifier.py",
+          "url": "https://github.com/SWE-Gym/SWE-Gym/blob/main/scripts/training/openhands/train_unsloth_qwen25coder_32b_verifier.py",
+          "blob_sha": "89d5c57e242508282324cc9f0c0357e2c01d93ba"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "E05",
+      "category": "代码生成、修复与测试数据",
+      "name": "SWE-agent",
+      "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+      "arxiv_id": "2405.15793",
+      "publication": "NeurIPS 2024",
+      "source_url": "https://arxiv.org/abs/2405.15793",
+      "venue_url": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html",
+      "notes_zh": "记录动作、工具观察和停止条件，分析长程执行中的分步失败。",
+      "github_url": "https://github.com/SWE-agent/SWE-agent",
+      "readme_url": "https://github.com/SWE-agent/SWE-agent/blob/main/README.md",
+      "files": [
+        {
+          "path": "sweagent/agent/agents.py",
+          "url": "https://github.com/SWE-agent/SWE-agent/blob/main/sweagent/agent/agents.py",
+          "blob_sha": "4844aeb7c42e06121fe37ba223e9263c04b53c3b"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "E06",
+      "category": "代码生成、修复与测试数据",
+      "name": "EvalPlus",
+      "title": "Is Your Code Generated by ChatGPT Really Correct? Rigorous Evaluation of Large Language Models for Code Generation",
+      "arxiv_id": "2305.01210",
+      "publication": "NeurIPS 2023 · 作者标注",
+      "source_url": "https://arxiv.org/abs/2305.01210",
+      "venue_url": null,
+      "notes_zh": "用扩展用例揭示只过弱测试的行为。适合仓库级实验前做轻量验证。",
+      "github_url": "https://github.com/evalplus/evalplus",
+      "readme_url": "https://github.com/evalplus/evalplus/blob/master/README.md",
+      "files": [
+        {
+          "path": "evalplus/evaluate.py",
+          "url": "https://github.com/evalplus/evalplus/blob/master/evalplus/evaluate.py",
+          "blob_sha": "d4e1b91758e89772a32aab2bfcab7048d7cec016"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "F01",
+      "category": "训练框架、断点和双适配器",
+      "name": "verl / HybridFlow",
+      "title": "HybridFlow: A Flexible and Efficient RLHF Framework",
+      "arxiv_id": "2409.19256",
+      "publication": "EuroSys · 作者标注",
+      "source_url": "https://arxiv.org/abs/2409.19256",
+      "venue_url": null,
+      "notes_zh": "优先读组内优势和状态快照。恢复后要实测优化器、调度器和采样状态是否齐全。旧地址为 volcengine/verl。",
+      "github_url": "https://github.com/verl-project/verl",
+      "readme_url": "https://github.com/verl-project/verl/blob/main/README.md",
+      "files": [
+        {
+          "path": "verl/trainer/ppo/core_algos.py",
+          "url": "https://github.com/verl-project/verl/blob/main/verl/trainer/ppo/core_algos.py",
+          "blob_sha": "e1fc4fcea3c9bdce888c682ca96c9e08fcc8b2ca"
+        },
+        {
+          "path": "verl/workers/engine/checkpoint_manager.py",
+          "url": "https://github.com/verl-project/verl/blob/main/verl/workers/engine/checkpoint_manager.py",
+          "blob_sha": "f725b7b149de099d541ede7f10b53c09fda86b56"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "F02",
+      "category": "训练框架、断点和双适配器",
+      "name": "DAPO",
+      "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+      "arxiv_id": "2503.14476",
+      "publication": "NeurIPS 2025",
+      "source_url": "https://arxiv.org/abs/2503.14476",
+      "venue_url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/a4277440d50f1f15d2cb4c14f7e0c0d2-Abstract-Conference.html",
+      "notes_zh": "查看动态采样和训练循环。首次配对保持样本集合一致，避免因过滤不同引入混杂。",
+      "github_url": "https://github.com/verl-project/verl-recipe",
+      "readme_url": "https://github.com/verl-project/verl-recipe/blob/main/README.md",
+      "files": [
+        {
+          "path": "dapo/dapo_ray_trainer.py",
+          "url": "https://github.com/verl-project/verl-recipe/blob/main/dapo/dapo_ray_trainer.py",
+          "blob_sha": "b4bc450a180284770c870d4eb5dd1726c1ed386b"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "F03",
+      "category": "训练框架、断点和双适配器",
+      "name": "OpenRLHF",
+      "title": "OpenRLHF: A Ray-based Easy-to-use, Scalable and High-performance RLHF Framework",
+      "arxiv_id": null,
+      "publication": "EMNLP 2025 系统演示",
+      "source_url": "https://aclanthology.org/2025.emnlp-demos.48/",
+      "venue_url": null,
+      "notes_zh": "参考异步 Agent 训练的服务和资源分配。首个实验可保持同步。",
+      "github_url": "https://github.com/OpenRLHF/OpenRLHF",
+      "readme_url": "https://github.com/OpenRLHF/OpenRLHF/blob/main/README.md",
+      "files": [
+        {
+          "path": "examples/scripts/train_reinforce_k_ray_agent_async.sh",
+          "url": "https://github.com/OpenRLHF/OpenRLHF/blob/main/examples/scripts/train_reinforce_k_ray_agent_async.sh",
+          "blob_sha": "f55c73d111237f7ed39554f2f2c0edc880504d04"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "F04",
+      "category": "训练框架、断点和双适配器",
+      "name": "slime",
+      "title": "slime",
+      "arxiv_id": null,
+      "publication": "工程文档",
+      "source_url": null,
+      "venue_url": null,
+      "notes_zh": "ARISE-RL 的训练依赖。检查任务调度、采样与模型权重同步。",
+      "github_url": "https://github.com/THUDM/slime",
+      "readme_url": "https://github.com/THUDM/slime/blob/main/README.md",
+      "files": [
+        {
+          "path": "train.py",
+          "url": "https://github.com/THUDM/slime/blob/main/train.py",
+          "blob_sha": "ffbb5d743096e68bb8a66f00418bdd173291dd1b"
+        },
+        {
+          "path": "slime/rollout/sglang_rollout.py",
+          "url": "https://github.com/THUDM/slime/blob/main/slime/rollout/sglang_rollout.py",
+          "blob_sha": "54f09db03c5782c2d4c6256a97cbfcd3c337e780"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "F05",
+      "category": "训练框架、断点和双适配器",
+      "name": "Tülu 3 / Open Instruct",
+      "title": "Tulu 3: Pushing Frontiers in Open Language Model Post-Training",
+      "arxiv_id": "2411.15124",
+      "publication": "技术报告",
+      "source_url": "https://arxiv.org/abs/2411.15124",
+      "venue_url": null,
+      "notes_zh": "读开源后训练工程中的 GRPO 实现。当前脚本独立演进，复刻原报告需锁定历史版本。",
+      "github_url": "https://github.com/allenai/open-instruct",
+      "readme_url": "https://github.com/allenai/open-instruct/blob/main/README.md",
+      "files": [
+        {
+          "path": "open_instruct/grpo.py",
+          "url": "https://github.com/allenai/open-instruct/blob/main/open_instruct/grpo.py",
+          "blob_sha": "265721d1ee966af5886406f6d36e90e8a3c85efa"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "F06",
+      "category": "训练框架、断点和双适配器",
+      "name": "Agent Lightning",
+      "title": "Agent Lightning: Train ANY AI Agents with Reinforcement Learning",
+      "arxiv_id": "2508.03680",
+      "publication": "论文与技术报告",
+      "source_url": "https://arxiv.org/abs/2508.03680",
+      "venue_url": null,
+      "notes_zh": "参考 Agent 执行与 RL 训练的接口，让旅行和代码两种任务复用轨迹格式。",
+      "github_url": "https://github.com/microsoft/agent-lightning",
+      "readme_url": "https://github.com/microsoft/agent-lightning/blob/main/README.md",
+      "files": [
+        {
+          "path": "agentlightning/verl/trainer.py",
+          "url": "https://github.com/microsoft/agent-lightning/blob/main/agentlightning/verl/trainer.py",
+          "blob_sha": "7090881a35f9fb26b814551afb11d794b98ea208"
+        }
+      ],
+      "report_url": "https://arxiv.org/abs/2608.17528",
+      "openreview_url": null
+    },
+    {
+      "id": "F07",
+      "category": "训练框架、断点和双适配器",
+      "name": "LoRA",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "arxiv_id": "2106.09685",
+      "publication": "ICLR 2022",
+      "source_url": "https://arxiv.org/abs/2106.09685",
+      "venue_url": "https://openreview.net/pdf?id=nZeVKeeFYf9",
+      "notes_zh": "追踪哪些参数真正被更新，检查合并权重后分支是否还独立。",
+      "github_url": "https://github.com/microsoft/LoRA",
+      "readme_url": "https://github.com/microsoft/LoRA/blob/main/README.md",
+      "files": [
+        {
+          "path": "loralib/layers.py",
+          "url": "https://github.com/microsoft/LoRA/blob/main/loralib/layers.py",
+          "blob_sha": "637865600fc9afbf76831e99e3d71eaca6871bda"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "F08",
+      "category": "训练框架、断点和双适配器",
+      "name": "PEFT",
+      "title": "PEFT",
+      "arxiv_id": null,
+      "publication": "工程文档",
+      "source_url": null,
+      "venue_url": null,
+      "notes_zh": "管理 Solver 与 Generator 两套适配器。每次切换后断言可训练参数和优化器分组。",
+      "github_url": "https://github.com/huggingface/peft",
+      "readme_url": "https://github.com/huggingface/peft/blob/main/README.md",
+      "files": [
+        {
+          "path": "src/peft/peft_model.py",
+          "url": "https://github.com/huggingface/peft/blob/main/src/peft/peft_model.py",
+          "blob_sha": "1d946c22b7c52371778d2def15c3393da3772443"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "F09",
+      "category": "训练框架、断点和双适配器",
+      "name": "TRL",
+      "title": "TRL",
+      "arxiv_id": null,
+      "publication": "工程文档",
+      "source_url": null,
+      "venue_url": null,
+      "notes_zh": "小模型原型可读两条训练接口。配对试训、偏好去噪和主线恢复要自行实现。",
+      "github_url": "https://github.com/huggingface/trl",
+      "readme_url": "https://github.com/huggingface/trl/blob/main/README.md",
+      "files": [
+        {
+          "path": "trl/trainer/grpo_trainer.py",
+          "url": "https://github.com/huggingface/trl/blob/main/trl/trainer/grpo_trainer.py",
+          "blob_sha": "5199572d8868118a526fa2aebe5b36d055c85758"
+        },
+        {
+          "path": "trl/trainer/dpo_trainer.py",
+          "url": "https://github.com/huggingface/trl/blob/main/trl/trainer/dpo_trainer.py",
+          "blob_sha": "5665185997bbdfe35cdc222065f0a03100ba5d04"
+        }
+      ],
+      "openreview_url": null
+    },
+    {
+      "id": "F10",
+      "category": "训练框架、断点和双适配器",
+      "name": "NeMo RL",
+      "title": "NeMo RL Documentation",
+      "arxiv_id": null,
+      "publication": "NVIDIA 工程文档",
+      "source_url": "https://docs.nvidia.com/nemo/rl/latest/index.html",
+      "venue_url": null,
+      "notes_zh": "作为另一份 GRPO 实现交叉检查归一化、批次切分与日志定义。",
+      "github_url": "https://github.com/NVIDIA-NeMo/RL",
+      "readme_url": "https://github.com/NVIDIA-NeMo/RL/blob/main/README.md",
+      "files": [
+        {
+          "path": "nemo_rl/algorithms/grpo.py",
+          "url": "https://github.com/NVIDIA-NeMo/RL/blob/main/nemo_rl/algorithms/grpo.py",
+          "blob_sha": "58a8ef8a64e2884eecd61477c6fe7848c78135f2"
+        }
+      ],
+      "openreview_url": null
+    }
+  ],
+  "other_references": [
+    {
+      "id": "G01",
+      "category": "有项目线索，代码发布或访问受限",
+      "name": "HarnessRL",
+      "title": "HarnessRL: Co-Evolving Policies with a Just-in-Time Training Harness for Open-Ended RL",
+      "arxiv_id": "2610.26426",
+      "publication": "ICLR 2027 · 作者标注",
+      "source_url": "https://arxiv.org/abs/2610.26426",
+      "venue_url": null,
+      "notes_zh": "README 写明训练及评测脚本在准备中。可按论文实现冻结策略重打分的对照，并标为适配版。",
+      "project_lead_url": "https://github.com/Tongyi-ConvAI/Qwen-Character/blob/main/HarnessRL/README.md",
+      "openreview_url": "https://openreview.net/forum?id=8d1C6Gf5cl"
+    },
+    {
+      "id": "G02",
+      "category": "有项目线索，代码发布或访问受限",
+      "name": "RubricArmor",
+      "title": "RubricArmor: Adversarial Evolution Improves LLM-Based Rubric Generation",
+      "arxiv_id": "2610.05308",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2610.05308",
+      "venue_url": null,
+      "notes_zh": "README 标明代码待发布。比较训练前攻击与修补，避免把仓库存在当作可训练的证据。",
+      "project_lead_url": "https://github.com/yhc-666/RubricArmor/blob/master/README.md",
+      "openreview_url": null
+    },
+    {
+      "id": "G03",
+      "category": "有项目线索，代码发布或访问受限",
+      "name": "Focal Reward",
+      "title": "Focal Reward: Balanced Reinforcement Learning under Rubric-Based Rewards",
+      "arxiv_id": "2605.26579",
+      "publication": "NeurIPS 2026",
+      "source_url": "https://arxiv.org/abs/2605.26579",
+      "venue_url": "https://neurips.cc/virtual/2026/poster/150481",
+      "notes_zh": "现有论文和海报，代码栏写明待发布。按维度饱和度调权是首轮应有的适配基线。",
+      "project_lead_url": "https://github.com/Ethan-HUANG-31/Focal-Reward/blob/main/README.md",
+      "openreview_url": null
+    },
+    {
+      "id": "G04",
+      "category": "有项目线索，代码发布或访问受限",
+      "name": "RLCER",
+      "title": "Reinforcing Chain-of-Thought Reasoning with Self-Evolving Rubrics",
+      "arxiv_id": "2602.10885",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2602.10885",
+      "venue_url": null,
+      "notes_zh": "仅定位到项目展示，未核实可用的训练脚本。关注推理过程中的自演化评分。",
+      "project_lead_url": "https://github.com/AlphaLab-USTC/rlcer-alphalab",
+      "openreview_url": null
+    },
+    {
+      "id": "G05",
+      "category": "有项目线索，代码发布或访问受限",
+      "name": "DRACO",
+      "title": "DRACO: Fine-Grained Credit Assignment with Dynamic Rubrics for Long-Horizon Agent Training",
+      "arxiv_id": "2609.04094",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2609.04094",
+      "venue_url": null,
+      "notes_zh": "论文给出的链接本次返回 404。关注长程轨迹的动态评分项和信用分配。",
+      "project_lead_url": "https://github.com/IBM/draco",
+      "openreview_url": null
+    },
+    {
+      "id": "G06",
+      "category": "有项目线索，代码发布或访问受限",
+      "name": "ErrorBook-RSI",
+      "title": "Better at Tasks, Better at Self-Improvement? Controlling Collateral Regressions in Recursive Self-Improvement via Error Books",
+      "arxiv_id": "2612.16674",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2612.16674",
+      "venue_url": null,
+      "notes_zh": "论文给出的链接本次返回 404。建议借鉴同起点比较，分别报告新解出和退步题目。",
+      "project_lead_url": "https://github.com/zampttt/rsi-recursion-audit",
+      "openreview_url": null
+    },
+    {
+      "id": "G07",
+      "category": "有项目线索，代码发布或访问受限",
+      "name": "Awesome Rubric Rewards",
+      "title": "Awesome Rubric Rewards",
+      "arxiv_id": null,
+      "publication": "文献导航",
+      "source_url": null,
+      "venue_url": null,
+      "notes_zh": "供后续跟踪，不能充当论文的训练实现。",
+      "project_lead_url": "https://github.com/chrisliu298/awesome-rubric-rewards",
+      "openreview_url": null
+    },
+    {
+      "id": "H01",
+      "category": "评分、蒸馏与泛化对照",
+      "name": "EvoRubric（单数）",
+      "title": "EvoRubric: Self-Evolving Rubric-Driven RL for Open-Ended Generation",
+      "arxiv_id": "2605.29847",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2605.29847",
+      "venue_url": null,
+      "notes_zh": "比较评分项生成器的训练信号。EvoRubric 与 B04 的 EvoRubrics 是两项独立工作。",
+      "project_lead_url": null,
+      "openreview_url": "https://openreview.net/forum?id=JfJZDKKw1o"
+    },
+    {
+      "id": "H02",
+      "category": "评分、蒸馏与泛化对照",
+      "name": "POW3R",
+      "title": "Not Every Rubric Teaches Equally: Policy-Aware Rubric Rewards for RLVR",
+      "arxiv_id": "2605.20164",
+      "publication": "NeurIPS 2026",
+      "source_url": "https://arxiv.org/abs/2605.20164",
+      "venue_url": "https://neurips.cc/virtual/2026/poster/155810",
+      "notes_zh": "以当前回答的区分度调整训练权重。检验训练后的收益是否提供额外信息。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "H03",
+      "category": "评分、蒸馏与泛化对照",
+      "name": "Learning to Surpass",
+      "title": "Learning to Surpass: Training Tool-Using Agents with Anchored Feedback",
+      "arxiv_id": "2612.36912",
+      "publication": "NeurIPS 2026",
+      "source_url": "https://arxiv.org/abs/2612.36912",
+      "venue_url": "https://neurips.cc/virtual/2026/poster/150337",
+      "notes_zh": "旅行任务的可行性检查与锚定反馈。独立评测设计参考。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "H04",
+      "category": "评分、蒸馏与泛化对照",
+      "name": "Reward Hacking in Rubric-Based RL",
+      "title": "Reward Hacking in Rubric-Based Reinforcement Learning",
+      "arxiv_id": "2605.12474",
+      "publication": "NeurIPS 2026",
+      "source_url": "https://arxiv.org/abs/2605.12474",
+      "venue_url": "https://neurips.cc/virtual/2026/poster/154025",
+      "notes_zh": "区分裁判误判和规则遗漏。对容易得分但任务失败的样本做归因。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "H05",
+      "category": "评分、蒸馏与泛化对照",
+      "name": "Reward-Aligned Distillation",
+      "title": "Reward-Aligned Distillation",
+      "arxiv_id": "2610.14572",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2610.14572",
+      "venue_url": null,
+      "notes_zh": "用更新后的效果评估蒸馏信号。比较被选择的对象和评估成本。",
+      "project_lead_url": null,
+      "openreview_url": "https://openreview.net/forum?id=Mqex8gpRNi"
+    },
+    {
+      "id": "H06",
+      "category": "评分、蒸馏与泛化对照",
+      "name": "DecoEvo",
+      "title": "DecoEvo: Score-Decoupled Co-Evolution of Solver and Rubric-Generator Skills in Text Space",
+      "arxiv_id": "2607.25675",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2607.25675",
+      "venue_url": null,
+      "notes_zh": "关注解耦评分与文本演化，另见 B08。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "H07",
+      "category": "评分、蒸馏与泛化对照",
+      "name": "Meta-Rubrics",
+      "title": "Meta-Rubrics: Learning to Discover Rubrics at Deployment for Efficient Task Adaptation",
+      "arxiv_id": null,
+      "publication": "OpenReview 条目待核实",
+      "source_url": "https://openreview.net/forum?id=g5tssaW2qj",
+      "venue_url": null,
+      "notes_zh": "与 B01 的 MetaRubric 分列。论文内容和发表状态待核实。",
+      "project_lead_url": null,
+      "openreview_url": "https://openreview.net/forum?id=g5tssaW2qj"
+    },
+    {
+      "id": "H08",
+      "category": "评分、蒸馏与泛化对照",
+      "name": "Better at Improving?",
+      "title": "Better at Improving? Separating Inheritance from Further Improvement in Coding Agents",
+      "arxiv_id": null,
+      "publication": "OpenReview 条目待核实",
+      "source_url": "https://openreview.net/forum?id=ZMmJDeDTXk",
+      "venue_url": null,
+      "notes_zh": "仅保留论坛入口。论文内容和发表状态待核实。",
+      "project_lead_url": null,
+      "openreview_url": "https://openreview.net/forum?id=ZMmJDeDTXk"
+    },
+    {
+      "id": "I01",
+      "category": "补充文献与方法边界",
+      "name": "Rethinking Reward Model Evaluation",
+      "title": "Rethinking Reward Model Evaluation: Are We Barking up the Wrong Tree?",
+      "arxiv_id": "2410.05584",
+      "publication": "ICLR 2025 Spotlight · 作者标注",
+      "source_url": "https://arxiv.org/abs/2410.05584",
+      "venue_url": null,
+      "notes_zh": "对照打分准确率接近的奖励模型，检查下游训练收益是否一致。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I02",
+      "category": "补充文献与方法边界",
+      "name": "LIRPG",
+      "title": "On Learning Intrinsic Rewards for Policy Gradient Methods",
+      "arxiv_id": "1804.06459",
+      "publication": "论文",
+      "source_url": "https://arxiv.org/abs/1804.06459",
+      "venue_url": null,
+      "notes_zh": "学习有利于外部目标的内在奖励。对照如何通过策略更新来优化训练信号。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I03",
+      "category": "补充文献与方法边界",
+      "name": "EvoRS",
+      "title": "EvoRS: On-Policy Self-Evolution of Reward Systems for Open-Ended Reinforcement Learning",
+      "arxiv_id": "2609.12459",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2609.12459",
+      "venue_url": null,
+      "notes_zh": "第 4.3 节用同一批历史轨迹对比候选奖励系统。Solver 在整个 RL 过程中仍会更新。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I04",
+      "category": "补充文献与方法边界",
+      "name": "GERS",
+      "title": "Evolutionary Bilevel Reward Shaping for Generalization in Reinforcement Learning",
+      "arxiv_id": "2606.16236",
+      "publication": "PPSN 2026 · 作者标注",
+      "source_url": "https://arxiv.org/abs/2606.16236",
+      "venue_url": null,
+      "notes_zh": "双层优化用验证环境标量反馈调整训练奖励，说明泛化导向的奖励设计已有先例。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I05",
+      "category": "补充文献与方法边界",
+      "name": "Fast Reward Evaluation",
+      "title": "Fast Reward Evaluation in Reinforcement Learning via Simulation Optimization",
+      "arxiv_id": "2612.29901",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2612.29901",
+      "venue_url": null,
+      "notes_zh": "候选奖励筛选中的预算分配。可比较等额短训与提前停止。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I06",
+      "category": "补充文献与方法边界",
+      "name": "BOOST",
+      "title": "Bilevel Optimization of Synthetic Trajectories for Multi-Turn LLM Fine-Tuning",
+      "arxiv_id": "2605.24743",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2605.24743",
+      "venue_url": null,
+      "notes_zh": "以真实验证任务来学习合成多轮轨迹的权重，提供数据选择的相邻方案。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I07",
+      "category": "补充文献与方法边界",
+      "name": "SOAR",
+      "title": "Teaching Models to Teach Themselves: Reasoning at the Edge of Learnability",
+      "arxiv_id": "2601.18778",
+      "publication": "ICML 2026 · 作者标注",
+      "source_url": "https://arxiv.org/abs/2601.18778",
+      "venue_url": null,
+      "notes_zh": "用学生的进步给教学者反馈。需说明优化奖励和优化教学任务的不同。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I08",
+      "category": "补充文献与方法边界",
+      "name": "HMED",
+      "title": "Learning from Revision Consequences: Hindsight Meta-Experience Distillation for Self-Improving Agents",
+      "arxiv_id": "2610.07979",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2610.07979",
+      "venue_url": null,
+      "notes_zh": "追踪修改前后的后果，避免把起点强弱算成改进能力。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I09",
+      "category": "补充文献与方法边界",
+      "name": "RACE",
+      "title": "Reward-Adaptive Co-Evolution of Policy and Rubric",
+      "arxiv_id": "2610.40096",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2610.40096",
+      "venue_url": null,
+      "notes_zh": "区分组内信号不足、回答坍缩及评分失效，比较何时更新评分项。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I10",
+      "category": "补充文献与方法边界",
+      "name": "RAR²",
+      "title": "RAR^2: Reliability-Aware Rubrics as Rewards for Reinforcement Learning",
+      "arxiv_id": "2611.39795",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2611.39795",
+      "venue_url": null,
+      "notes_zh": "在当前区分度以外再控制重复打分的一致性。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I11",
+      "category": "补充文献与方法边界",
+      "name": "Rubric Dropout",
+      "title": "Rubric Dropout: A Simple Way to Mitigate Reward Hacking in Rubric-Based RL",
+      "arxiv_id": "2608.11669",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2608.11669",
+      "venue_url": null,
+      "notes_zh": "低成本的防刷分对照，追踪训练裁判与外部裁判逐步分歧。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I12",
+      "category": "补充文献与方法边界",
+      "name": "Verifier–Truth Gap",
+      "title": "Predicting and Detecting RLVR Reward Hacking from the Verifier-Truth Gap",
+      "arxiv_id": "2612.20932",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2612.20932",
+      "venue_url": null,
+      "notes_zh": "记录训练验证器通过且独立目标不通过的样本。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I13",
+      "category": "补充文献与方法边界",
+      "name": "What Makes a Good Rubric Reward?",
+      "title": "What Makes a Good Rubric Reward? Reinforcement Learning for Coding Agents Beyond Correctness",
+      "arxiv_id": "2612.16829",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2612.16829",
+      "venue_url": null,
+      "notes_zh": "若切换到代码任务，优先读补丁级和轨迹级奖励在未见任务上的比较。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I14",
+      "category": "补充文献与方法边界",
+      "name": "A Cheap Verifier is Good Enough",
+      "title": "A Cheap Verifier is Good Enough: LLM Post-training is Robust to Erroneous Rewards",
+      "arxiv_id": "2609.33467",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2609.33467",
+      "venue_url": null,
+      "notes_zh": "比较不同验证错误对策略学习的影响。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I15",
+      "category": "补充文献与方法边界",
+      "name": "ECHO",
+      "title": "No More Stale Feedback: Co-Evolving Critics for Open-World Agent Learning",
+      "arxiv_id": "2601.06794",
+      "publication": "ACL 2026",
+      "source_url": "https://arxiv.org/abs/2601.06794",
+      "venue_url": "https://aclanthology.org/2026.acl-long.576/",
+      "notes_zh": "对照训练中反馈过时和评审共同演化，区分裁判变化与策略变化。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I16",
+      "category": "补充文献与方法边界",
+      "name": "Rubrics as Rewards",
+      "title": "Rubrics as Rewards: Reinforcement Learning Beyond Verifiable Domains",
+      "arxiv_id": "2507.17746",
+      "publication": "预印本",
+      "source_url": "https://arxiv.org/abs/2507.17746",
+      "venue_url": null,
+      "notes_zh": "开放域评分项聚合的基础阅读，适合定义固定奖励版本。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I17",
+      "category": "补充文献与方法边界",
+      "name": "DeepSeekMath",
+      "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+      "arxiv_id": "2402.03300",
+      "publication": "技术报告",
+      "source_url": "https://arxiv.org/abs/2402.03300",
+      "venue_url": null,
+      "notes_zh": "回到 GRPO 的定义核对组内标准化，训练实现可参考索引中的 verl 和 TRL。",
+      "project_lead_url": null,
+      "openreview_url": null
+    },
+    {
+      "id": "I18",
+      "category": "补充文献与方法边界",
+      "name": "RHyVE",
+      "title": "RHyVE: Competence-Aware Verification and Phase-Aware Deployment for LLM-Generated Reward Hypotheses",
+      "arxiv_id": "2604.28056",
+      "publication": "已撤稿",
+      "source_url": "https://arxiv.org/abs/2604.28056",
+      "venue_url": null,
+      "notes_zh": "仅作检索记录，不用来支持方法有效性、比较数字或首创性。",
+      "project_lead_url": null,
+      "openreview_url": null
+    }
+  ]
+}

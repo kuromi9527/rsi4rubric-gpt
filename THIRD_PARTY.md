@@ -1,0 +1,19 @@
+# Reused code and upstream references
+
+This project includes small, modified source excerpts. The upstream Apache License 2.0 text accompanies them in [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt). These notices cover the identified upstream portions. No third-party model weights or benchmark data are redistributed.
+
+## Copied and adapted
+
+| Local file | Upstream at the revision read | Changes |
+|---|---|---|
+| [grpo_gpt.py](rubric_gpt/grpo_gpt.py) | [sitaocheng/DERL, verl/trainer/ppo/core_algos.py](https://github.com/sitaocheng/DERL/blob/a9cc7e6d78e779a879fca6acf49095f42b906389/verl/trainer/ppo/core_algos.py) · [license](https://github.com/sitaocheng/DERL/blob/a9cc7e6d78e779a879fca6acf49095f42b906389/LICENSE) | Adapted `compute_grpo_outcome_advantage` and `compute_policy_loss`. Preserved copyright headers. Removed distributed registrations, added validation for group size, replaced CPU list conversion with device-safe stacking, and specialized reduction to masked token mean. |
+| [dpo_gpt.py](rubric_gpt/dpo_gpt.py) | [eric-mitchell/direct-preference-optimization, trainers.py](https://github.com/eric-mitchell/direct-preference-optimization/blob/f8b8c0f49dc92a430bae41585f9d467d3618fe2f/trainers.py) · [license](https://github.com/eric-mitchell/direct-preference-optimization/blob/f8b8c0f49dc92a430bae41585f9d467d3618fe2f/LICENSE) | Extracted the authors’ `preference_loss` and updated type hints and formatting. The caller uses two discrete rule actions with a uniform frozen reference and the default unsmoothed DPO objective. |
+
+## Algorithm and engineering references
+
+- [DERL §3](https://arxiv.org/html/2512.13399v4#S3) and its [population coordinator](https://github.com/sitaocheng/DERL/blob/a9cc7e6d78e779a879fca6acf49095f42b906389/grpo_coordinator_population.py) motivate common-start policy trials and post-update validation. This implementation restores the parent and trains it afresh. It never promotes a child.
+- [LLM-ALSO](https://arxiv.org/abs/2605.29293) and [stage-conditioned branching](https://github.com/xcGH-stu/adaptive-marl-signals/blob/f84987a11eb3a6b8315eab0a33d91fac72685288/src/workflows/stage_conditioned_branching.py) motivate intermittent trials. A and B are the complete action set here, so the previously active rule is always a candidate on the learned path.
+- [AMARIS](https://arxiv.org/abs/2605.18592) motivates controlling for memory. Here the selector receives numeric summaries of previous changes on a separate probe split. It uses no retrieval model.
+- [DPO](https://arxiv.org/abs/2305.18290), [DeepSeekMath](https://arxiv.org/abs/2402.03300), [verl](https://github.com/verl-project/verl) and [PEFT](https://github.com/huggingface/peft) inform the optimization and LoRA setup. [Qwen3.5 text-only usage](https://huggingface.co/docs/transformers/en/model_doc/qwen3_5) uses `Qwen3_5ForCausalLM` with the multimodal checkpoint.
+- [TravelPlanner](https://github.com/OSU-NLP-Group/TravelPlanner/blob/98f73a461676cec96ee24eaf28476e6a0e5bf91e/evaluation/hard_constraint.py) motivates programmatic checks. The local generated timetables and two-decision environment are independent of its data and code.
+- [Versioned resource manifest](scripts/assets_gpt.json) and [benchmark guide](docs/benchmarks_gpt.md) list additional optional sources. Each retains its own terms. The downloader checks out upstream code without executing any external training scripts.
