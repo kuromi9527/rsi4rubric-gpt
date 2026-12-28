@@ -8,10 +8,9 @@ from itertools import chain
 from pathlib import Path
 
 import torch
-from safetensors.torch import save_file
 from torch import nn
 from torch.nn.utils.rnn import pad_sequence
-from transformers import AutoConfig, AutoTokenizer, Qwen3_5ForCausalLM, Qwen3_5TextConfig
+from transformers import AutoConfig, AutoTokenizer, Qwen3Config, Qwen3ForCausalLM
 
 from .grpo_gpt import compute_grpo_outcome_advantage, compute_policy_loss
 from .travel_gpt import Rollout, Trip, assess, chosen_logp
@@ -22,6 +21,7 @@ class Inputs:
     ids: torch.Tensor
     mask: torch.Tensor
     valid: torch.Tensor
+    tool: torch.Tensor | None = None
 
 
 @dataclass
@@ -32,71 +32,81 @@ class Snapshot:
     cuda_rng: torch.Tensor | None
 
 
-class Solver:
-    def __init__(self, model: str, device: str, lr: float, seed: int, microbatch: int = 16):
-        torch.manual_seed(seed)
-        self.device = torch.device(device)
-        self.microbatch = microbatch
-        self.tokenizer = None
-        if model == "tiny":
-            # Byte-level random Qwen3.5 with one full-attention layer for offline tests.
-            cfg = Qwen3_5TextConfig(
-                vocab_size=257,
+def load_qwen3(model: str, device: str | torch.device, *, rank: int = 8):
+    """Return a dense Qwen3 with trainable LoRA and its tokenizer (None for byte-level tiny).
+
+    The caller seeds initialization. Tiny reserves 0/1/2 for PAD/BOS/EOS, byte IDs are b+3.
+    Dropout is disabled throughout sampling and optimization, gradients remain available.
+    """
+    from peft import LoraConfig, get_peft_model
+
+    device = torch.device(device)
+    if rank < 1:
+        raise ValueError("LoRA rank must be positive")
+    if model == "tiny":
+        tokenizer = None
+        base = Qwen3ForCausalLM(
+            Qwen3Config(
+                vocab_size=259,
                 head_dim=8,
-                layer_types=["full_attention"],
-                rope_parameters={
-                    "rope_type": "default",
-                    "rope_theta": 10000.0,
-                    "partial_rotary_factor": 1.0,
-                    "mrope_section": [2, 1, 1],
-                },
                 hidden_size=32,
                 intermediate_size=64,
                 num_hidden_layers=1,
                 num_attention_heads=4,
                 num_key_value_heads=2,
-                max_position_embeddings=512,
+                max_position_embeddings=4096,
                 tie_word_embeddings=False,
                 bos_token_id=1,
                 eos_token_id=2,
                 pad_token_id=0,
             )
-            self.net = Qwen3_5ForCausalLM(cfg)
-            choices = [ord(s) + 1 for s in "012"]
-        else:
-            from peft import LoraConfig, get_peft_model
+        )
+    else:
+        config = AutoConfig.from_pretrained(model, trust_remote_code=False)
+        if config.model_type != "qwen3":
+            raise ValueError("Expected a dense Qwen3 checkpoint")
+        tokenizer = AutoTokenizer.from_pretrained(model, trust_remote_code=False)
+        dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
+        base = Qwen3ForCausalLM.from_pretrained(
+            model, config=config, dtype=dtype, use_safetensors=True
+        )
+    adapter = LoraConfig(
+        r=rank,
+        lora_alpha=rank * 2,
+        target_modules=["q_proj", "v_proj"],
+        task_type="CAUSAL_LM",
+        lora_dropout=0.0,
+    )
+    return get_peft_model(base, adapter).to(device).eval(), tokenizer
 
-            self.tokenizer = AutoTokenizer.from_pretrained(model, trust_remote_code=False)
+
+class Solver:
+    def __init__(
+        self,
+        model: str,
+        device: str,
+        lr: float,
+        seed: int,
+        microbatch: int = 16,
+        *,
+        epochs: int = 1,
+        kl_coef: float = 0.0,
+    ):
+        torch.manual_seed(seed)
+        if epochs < 1 or not 0 <= kl_coef < float("inf"):
+            raise ValueError("epochs must be positive and kl_coef finite and nonnegative")
+        self.epochs = epochs
+        self.kl_coef = kl_coef
+        self.device = torch.device(device)
+        self.microbatch = microbatch
+        self.net, self.tokenizer = load_qwen3(model, device)
+        if self.tokenizer is None:
+            choices = [ord(s) + 3 for s in "012"]
+        else:
             choices = [self.tokenizer.encode(s, add_special_tokens=False) for s in "012"]
             if any(len(ids) != 1 for ids in choices) or len(set(chain.from_iterable(choices))) != 3:
                 raise ValueError("need three distinct single-token actions 0/1/2")
             choices = list(chain.from_iterable(choices))
-            dtype = (
-                torch.float32
-                if self.device.type == "cpu"
-                else (torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16)
-            )
-            config = AutoConfig.from_pretrained(model, trust_remote_code=False)
-            if config.model_type not in {"qwen3_5", "qwen3_5_text"}:
-                raise ValueError("Expected a dense Qwen3.5 checkpoint")
-            base = Qwen3_5ForCausalLM.from_pretrained(model, dtype=dtype, use_safetensors=True)
-            # Adapt Gated DeltaNet blocks as well as the full-attention layers.
-            targets = ["q_proj", "v_proj", "in_proj_qkv", "out_proj"]
-            for suffix in targets:
-                if not any(name.endswith("." + suffix) for name, _ in base.named_modules()):
-                    raise RuntimeError(f"missing projection {suffix} in Qwen3.5 backbone")
-            self.net = get_peft_model(
-                base,
-                LoraConfig(
-                    r=8,
-                    lora_alpha=16,
-                    target_modules=targets,
-                    task_type="CAUSAL_LM",
-                    lora_dropout=0.0,
-                ),
-            )
-        # eval disables dropout, NOT gradients. This also keeps A/B first actions identical.
-        self.net.to(self.device).eval()
         self.params = {n: p for n, p in self.net.named_parameters() if p.requires_grad}
         self.optim = torch.optim.AdamW(self.params.values(), lr=lr, weight_decay=0.0)
         self.choices = torch.tensor(choices, device=self.device)
@@ -106,14 +116,15 @@ class Solver:
     def inputs(self, trips: list[Trip]) -> Inputs:
         prompts = [p for t in trips for p in t.prompts()]
         if self.tokenizer is None:
-            seq = [[b + 1 for b in p.encode()] for p in prompts]
+            seq = [[b + 3 for b in p.encode()] for p in prompts]
         else:
             seq = self.tokenizer(prompts, add_special_tokens=True)["input_ids"]
         ids = pad_sequence([torch.tensor(s) for s in seq], batch_first=True, padding_side="left")
         lens = torch.tensor([len(s) for s in seq])
         mask = torch.arange(ids.shape[1])[None, :] >= ids.shape[1] - lens[:, None]
         valid = torch.tensor([t.feasible() for t in trips], device=self.device)
-        return Inputs(ids.to(self.device), mask.long().to(self.device), valid)
+        tool = torch.tensor([t.tool for t in trips], device=self.device)
+        return Inputs(ids.to(self.device), mask.long().to(self.device), valid, tool)
 
     def _logits(self, ids, mask):
         self.rows += ids.shape[0]
@@ -136,8 +147,13 @@ class Solver:
             ]
         )
         scores = logits.view(-1, 3, 3)
-        scores[:, 0, 2] = -torch.inf
-        return torch.log_softmax(scores, -1)
+        # The first two *token* IDs vary by trip. The sampler uses semantic
+        # action 0=wrong tool, 1=correct tool and their associated observation prompts.
+        first = scores[:, 0, :2]
+        if x.tool is not None:
+            first = first.gather(1, torch.stack((1 - x.tool, x.tool), dim=1))
+        first = nn.functional.pad(first, (0, 1), value=-torch.inf)
+        return torch.log_softmax(torch.cat((first[:, None], scores[:, 1:]), dim=1), -1)
 
     @torch.no_grad()
     def evaluate(self, x: Inputs):
@@ -168,27 +184,46 @@ class Solver:
         adv, _ = compute_grpo_outcome_advantage(
             reward.reshape(-1, 1), mask, [i for i in range(n) for _ in range(g)]
         )
-        self.optim.zero_grad(set_to_none=True)
-        # Subdivide complete prompts, preserving their group normalization.
-        chunk = max(1, self.microbatch // 3)
-        total = 0.0
-        for i in range(0, n, chunk):
-            j = min(n, i + chunk)
-            part = Inputs(x.ids[3 * i : 3 * j], x.mask[3 * i : 3 * j], x.valid[i:j])
-            current = chosen_logp(self.logp(part), batch.actions[i:j])
-            loss, *_ = compute_policy_loss(
-                batch.old_logp[i:j].reshape(-1, 2),
-                current.reshape(-1, 2),
-                adv[i * g : j * g],
-                mask[i * g : j * g],
-                cliprange=0.2,
-            )
-            weighted = loss * ((j - i) / n)
-            weighted.backward()
-            total += float(weighted.detach())
-        grad = nn.utils.clip_grad_norm_(list(self.params.values()), 1.0, error_if_nonfinite=True)
+        # A new sample is collected per update. Only later epochs can clip
+        # against old_logp. Reference KL is exact on the six trajectories.
         old = {k: p.detach().clone() for k, p in self.params.items()}
-        self.optim.step()
+        chunk = max(1, self.microbatch // 3)
+        reference = None
+        if self.kl_coef:
+            with torch.no_grad(), self.net.disable_adapter():
+                reference = self.logp(x)
+        total = clipfrac = ref_kl = 0.0
+        for _ in range(self.epochs):
+            self.optim.zero_grad(set_to_none=True)
+            for i in range(0, n, chunk):
+                j = min(n, i + chunk)
+                part = Inputs(
+                    x.ids[3 * i : 3 * j],
+                    x.mask[3 * i : 3 * j],
+                    x.valid[i:j],
+                    x.tool[i:j] if x.tool is not None else None,
+                )
+                policy = self.logp(part)
+                current = chosen_logp(policy, batch.actions[i:j])
+                loss, clipped, *_ = compute_policy_loss(
+                    batch.old_logp[i:j].reshape(-1, 2),
+                    current.reshape(-1, 2),
+                    adv[i * g : j * g],
+                    mask[i * g : j * g],
+                    cliprange=0.2,
+                )
+                weight = (j - i) / n
+                total += float(loss.detach()) * weight / self.epochs
+                clipfrac += float(clipped.detach()) * weight / self.epochs
+                if reference is not None:
+                    kl = trajectory_kl(policy, reference[i:j]).mean()
+                    ref_kl += float(kl.detach()) * weight / self.epochs
+                    loss = loss + self.kl_coef * kl
+                (loss * weight).backward()
+            grad = nn.utils.clip_grad_norm_(
+                list(self.params.values()), 1.0, error_if_nonfinite=True
+            )
+            self.optim.step()
         with torch.no_grad():
             norm = (
                 sum((p - old[k]).float().square().sum() for k, p in self.params.items())
@@ -203,6 +238,9 @@ class Solver:
                     p.copy_(old[k] + (p - old[k]) * (step_norm / norm if norm else 0.0))
         return {
             "surrogate": total,
+            "clip_fraction": clipfrac,
+            "reference_kl": ref_kl if reference is not None else None,
+            "optimizer_steps": self.epochs,
             "gradient_norm": float(grad),
             "raw_update_norm": norm,
             "update_norm": step_norm if step_norm is not None else norm,
@@ -213,8 +251,14 @@ class Solver:
         if self.tokenizer is not None:
             self.net.save_pretrained(folder, safe_serialization=True)
         else:
-            self.net.config.save_pretrained(folder)
-            save_file(
-                {k: p.detach().cpu().contiguous() for k, p in self.params.items()},
-                str(folder / "model.safetensors"),
-            )
+            deepcopy(self.net).merge_and_unload().save_pretrained(folder)
+
+
+def trajectory_kl(policy: torch.Tensor, reference: torch.Tensor) -> torch.Tensor:
+    """KL(policy || frozen backbone) over the exact tool-and-ticket joint distribution."""
+
+    def log_joint(lp):
+        return lp[:, 0, :2, None] + lp[:, 1:, :]
+
+    p, q = log_joint(policy), log_joint(reference)
+    return (p.exp() * (p - q)).sum(dim=(1, 2))

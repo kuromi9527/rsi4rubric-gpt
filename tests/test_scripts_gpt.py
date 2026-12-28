@@ -34,13 +34,13 @@ def test_pins_and_download_groups(tmp_path):
         "baselines",
         "training",
         "4b",
-        "9b",
+        "8b",
         "cm2",
     )
     assert plan.count("CM2-RLCR-Tool-Agent") == 1
     for ref in [
-        "Qwen/Qwen3.5-4B",
-        "Qwen/Qwen3.5-9B",
+        "Qwen/Qwen3-4B",
+        "Qwen/Qwen3-8B",
         "sierra-research/tau2-bench",
         "ShishirPatil/gorilla",
         "healthbench",
@@ -56,6 +56,7 @@ def test_missing_shard_is_rejected(tmp_path):
     (root / ".rubric_revision").write_text(ASSETS["4b"]["revision"])
     for file in ["tokenizer.json", "config.json"]:
         (root / file).write_text("{}")
+    (root / "config.json").write_text(json.dumps({"model_type": "qwen3"}))
     (root / "model.safetensors.index.json").write_text(
         json.dumps({"weight_map": {"lm_head": "m1", "embeddings": "m2"}})
     )
@@ -67,14 +68,14 @@ def test_missing_shard_is_rejected(tmp_path):
 
 def test_h200_plan(tmp_path):
     result = script("h200_gpt.py", "--out", tmp_path, "--dry-run")
-    assert "4b-history-s7" in result and "9b" not in result
+    assert "4b-history-s7" in result and "8b" not in result
     result = script(
         "h200_gpt.py",
         "--out",
         tmp_path,
         "--sizes",
         "4b",
-        "9b",
+        "8b",
         "--profile",
         "pilot",
         "--methods",
@@ -100,7 +101,55 @@ def test_h200_plan(tmp_path):
         ["--target", "--methods", "greedy"],
         ["--gpus", "0", "0"],
         ["--methods", "replay"],
+        ["--every", "0"],
     ],
 )
 def test_invalid_launcher_options(tmp_path, options):
     script("h200_gpt.py", "--out", tmp_path, "--dry-run", *options, success=False)
+
+
+def test_transfer_flags_and_budget(tmp_path):
+    for flags in [[], ["--target"]]:
+        cmd = script(
+            "h200_gpt.py",
+            "--out",
+            tmp_path,
+            "--dry-run",
+            "--sizes",
+            "8b",
+            "--source",
+            "runs/source",
+            "--snapshot-every",
+            2,
+            *flags,
+        )
+        assert "--source" in cmd and "--snapshot-every 2" in cmd
+        assert ("--target" in cmd) == bool(flags)
+    plan = script(
+        "h200_gpt.py",
+        "--out",
+        tmp_path,
+        "--dry-run",
+        "--methods",
+        "history",
+        "equal_budget",
+        "--epochs",
+        2,
+        "--kl-coef",
+        0.01,
+    )
+    custom = script(
+        "h200_gpt.py",
+        "--out",
+        tmp_path,
+        "--dry-run",
+        "--profile",
+        "pilot",
+        "--rounds",
+        "16",
+        "--every",
+        "1",
+    )
+    assert "--rounds 16" in custom and "--every 1" in custom
+    assert custom.count("--rounds") == custom.count("--every") == 1
+    assert "4b-equal_budget-s7" in plan and plan.count("--epochs 2") == 2

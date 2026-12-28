@@ -1,1 +1,1 @@
-"""Paired GRPO experiments for rubric selection."""
+"""Paired trials and recursive rubric revision for Qwen3."""

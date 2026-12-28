@@ -7,7 +7,7 @@ import torch
 
 from rubric_gpt import experiment_gpt as loop
 from rubric_gpt import run_gpt as cli
-from rubric_gpt.controller_gpt import FEATURES, Selector
+from rubric_gpt.controller_gpt import FEATURES, Selector, features
 from rubric_gpt.report_gpt import report
 from rubric_gpt.solver_gpt import Solver
 from rubric_gpt.travel_gpt import make_trips
@@ -109,13 +109,72 @@ def test_tied_trial_cannot_modify_mainline_or_train_selector(initialized):
     selector = Selector(9)
     event = loop.run_round(solver, selector, [], "history", batches, probe, dev, cfg, 31, True)
     assert event["dev_trial"]["label"] is None
-    assert not selector.pairs and event["dpo_loss"] is None
+    assert not selector.pairs and event["preference_loss"] is None
     with_trials = solver.snapshot()
     solver.restore(root)
     control = loop.run_round(solver, selector, [], "history", batches, probe, None, cfg, 31)
     assert control["rule"] == event["rule"]
     torch.testing.assert_close(solver.snapshot().params, with_trials.params, rtol=0, atol=0)
     torch.testing.assert_close(solver.snapshot().optimizer, with_trials.optimizer, rtol=0, atol=0)
+
+
+def test_current_trial_cannot_influence_its_own_prediction(initialized, monkeypatch):
+    solver, batches, dev = initialized
+    probe = solver.inputs(make_trips("probe", 3))
+    cfg = loop.Design(windows=(2,), repeats=1)
+    selector = Selector(5, min_labels=2)
+    selector.learn([0.0] * len(FEATURES), "A")
+    order, history = [], []
+
+    def choose(state, previous):
+        order.append("choose")
+        return "A", 0.9
+
+    def compare(*args):
+        order.append("compare")
+        return {"raw": {2: {"gain_A": 0.0, "gain_B": 0.2}}, "label": "B"}
+
+    fit = selector.learn
+
+    def learn(state, label):
+        order.append("learn")
+        return fit(state, label)
+
+    monkeypatch.setattr(selector, "choose", choose)
+    monkeypatch.setattr(loop, "compare", compare)
+    monkeypatch.setattr(selector, "learn", learn)
+    event = loop.run_round(solver, selector, history, "history", batches, probe, dev, cfg, 31, True)
+    assert order == ["choose", "compare", "learn"]
+    assert event["rule"] == event["prediction"] == "A" and not event["correct"]
+    assert event["dev_regret"] == 0.2 and event["preference_loss"] > 0
+    assert not event["ready_before"] and selector.ready
+    assert history[0].trial_gains == (0.0, 0.2)
+    idx = FEATURES.index("has_prior_trial")
+    assert event["state"][idx] == 0
+    assert features(event["after"], history)[idx] == 1
+
+
+@pytest.mark.parametrize("method", ["variance", "saturation"])
+def test_each_dynamic_update_logs_one_weight_pair_per_group(initialized, method):
+    solver, batches, _ = initialized
+    probe = solver.inputs(make_trips("probe", 3))
+    event = loop.run_round(
+        solver,
+        Selector(5),
+        [],
+        method,
+        batches,
+        probe,
+        None,
+        loop.Design(windows=(2,), repeats=1),
+        31,
+    )
+    assert event["rule"] == method
+    for update in event["updates"]:
+        weights = torch.tensor(update["group_weights"])
+        assert weights.shape == (3, 2)
+        torch.testing.assert_close(weights.sum(1), torch.ones(3))
+        assert 0 <= update["identifiable_fraction"] <= 1
 
 
 def args(out, *extra):
@@ -145,9 +204,17 @@ def test_frozen_transfer_never_calls_dev_or_fork(tmp_path, monkeypatch):
     source, target = tmp_path / "source", tmp_path / "target"
     source.mkdir()
     learned = Selector(45)
-    learned.learn([0.0] * len(FEATURES), "B")
+    for label in ("A", "B", "A", "B"):
+        learned.learn([float(label == "B")] * len(FEATURES), label)
+    assert learned.updates == 1
     learned.save(source / "selector.safetensors")
-    summary = {"target": False, "method": "history", "num_labels": 1, "features": FEATURES}
+    summary = {
+        "target": False,
+        "method": "history",
+        "num_labels": 4,
+        "features": FEATURES,
+        "selector_updates": learned.updates,
+    }
     (source / "summary.json").write_text(json.dumps(summary), encoding="utf8")
     transfer_args = args(target, "--target", "--source", str(source))
     frozen = Selector(1)

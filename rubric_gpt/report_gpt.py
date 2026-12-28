@@ -28,12 +28,18 @@ def report(paths):
             conf["matched"],
             conf["eval_size"],
             conf.get("source"),
+            conf.get("epochs", 1),
+            conf.get("kl_coef", 0.0),
+            conf.get("min_labels"),
+            summary.get("model_revision"),
+            summary.get("frozen", False),
         )
         if any(item["seed"] == summary["seed"] for item in groups[key]):
             raise ValueError("duplicate seed in a comparison group")
         profile = []
         for line in (path / "events.jsonl").read_text(encoding="utf8").splitlines():
-            trial = json.loads(line)["dev_trial"]
+            event = json.loads(line)
+            trial = event["dev_trial"]
             if trial is None:
                 continue
             windows = trial["raw"]
@@ -47,6 +53,9 @@ def report(paths):
                     "delta_long": last["difference"],
                     "label": trial["label"],
                     "agree": agree,
+                    "ready_before": event.get("ready_before"),
+                    "correct": event.get("correct"),
+                    "dev_regret": event.get("dev_regret"),
                 }
             )
         groups[key].append(
@@ -54,6 +63,12 @@ def report(paths):
                 "seed": summary["seed"],
                 "success": summary["test"]["success"],
                 "steps": summary["main_steps"] + summary["fork_steps"],
+                "rule_switches": summary.get("rule_switches"),
+                "label_counts": summary.get("label_counts"),
+                "selector_updates": summary.get("selector_updates"),
+                "sampled_trajectories": summary.get("sampled_trajectories"),
+                "padded_forward_tokens": summary.get("padded_forward_tokens"),
+                "seconds": summary.get("seconds"),
                 "trials": profile,
             }
         )
@@ -62,6 +77,9 @@ def report(paths):
         wins = [r["success"] for r in runs]
         trials = [t for r in runs for t in r["trials"]]
         agreed = [t["agree"] for t in trials if t["agree"] is not None]
+        ready = [t for t in trials if t["ready_before"]]
+        correct = [t["correct"] for t in ready if t["correct"] is not None]
+        regret = [t["dev_regret"] for t in ready if t["dev_regret"] is not None]
         results.append(
             {
                 "method": key[0],
@@ -82,6 +100,11 @@ def report(paths):
                             "matched",
                             "eval_size",
                             "source",
+                            "epochs",
+                            "kl_coef",
+                            "min_labels",
+                            "model_revision",
+                            "frozen",
                         ),
                         key[3:],
                         strict=True,
@@ -93,6 +116,9 @@ def report(paths):
                 "usable": sum(t["label"] is not None for t in trials),
                 "comparable_windows": len(agreed),
                 "agreement": mean(agreed) if agreed else None,
+                "ready_labeled_trials": len(correct),
+                "ready_accuracy": mean(correct) if correct else None,
+                "ready_mean_dev_regret": mean(regret) if regret else None,
                 "runs": runs,
             }
         )

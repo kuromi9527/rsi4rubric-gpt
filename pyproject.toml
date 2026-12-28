@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rsi4rubric-gpt"
-version = "0.1.0"
-description = "Paired policy updates for learning history-conditioned rubric selection"
+version = "0.2.0"
+description = "Qwen3 tool-use training with paired trials and transferable rubric editors"
 requires-python = ">=3.10,<3.14"
 dependencies = [
   "torch>=2.6,<3",
@@ -20,6 +20,7 @@ dev = ["pytest>=8,<10", "ruff>=0.11"]
 
 [project.scripts]
 rubric-gpt = "rubric_gpt.run_gpt:main"
+rubric-rsi = "rubric_gpt.rsi_gpt:main"
 
 [tool.setuptools.packages.find]
 include = ["rubric_gpt*"]

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 from statistics import fmean
@@ -10,7 +11,7 @@ import torch
 
 from .controller_gpt import Change, Selector, features
 from .solver_gpt import Inputs, Solver
-from .travel_gpt import diagnostics, sample
+from .travel_gpt import DYNAMIC, diagnostics, sample
 
 LEARNED = ("history", "current", "shuffle")
 METHODS = (
@@ -48,6 +49,13 @@ class Design:
 
 def decide(diffs: list[float], aa: list[float], margin: float):
     """Conservative pilot heuristic. Not a confidence interval or a significance test."""
+    if (
+        not diffs
+        or not aa
+        or not all(math.isfinite(x) for x in (*diffs, *aa, margin))
+        or margin < 0
+    ):
+        raise ValueError("supply finite differences, noise estimates, and a nonnegative margin")
     threshold = max([margin, *map(abs, aa)])
     if min(diffs) > threshold:
         return "A", threshold
@@ -79,7 +87,11 @@ def segment(
         batch = (
             first if h == 1 and first is not None else rollout(solver, x, cfg.group, seed + h - 1)
         )
-        updates.append(solver.update(x, batch, rule, match[h - 1] if match is not None else None))
+        update = solver.update(x, batch, rule, match[h - 1] if match is not None else None)
+        update["identifiable_fraction"] = batch.observed_types().all(-1).float().mean().item()
+        if rule in DYNAMIC:
+            update["group_weights"] = batch.weights(rule).tolist()
+        updates.append(update)
         if dev is not None and h in cfg.windows:
             evaluations[h] = solver.evaluate(dev)["success"]
     return {"updates": updates, "scores": evaluations}
@@ -167,13 +179,7 @@ def baseline(method, now, previous, seed, schedule, round_id):
         return random.Random(seed).choice(("A", "B"))
     if method == "replay":
         return schedule[round_id]
-    if method in ("variance", "saturation"):
-
-        def priority(p):
-            return p * (1 - p) if method == "variance" else 1 - p
-
-        a, b = priority(now["lookup"]), priority(now["feasible"])
-        return previous if a == b else ("A" if a > b else "B")
+    # Continuous weighting uses each fresh rollout group, not probe statistics.
     return method
 
 
@@ -197,22 +203,34 @@ def run_round(
     previous = history[-1].rule if history else "A"
     event = {"round": len(history), "state": state, "before": now, "dev_trial": None}
     loss = None
+    gains = None
+    if method in LEARNED:
+        # Commit before the paired experiment; only future decisions may benefit.
+        event["ready_before"] = selector.ready
+        choice, event["prob_A"] = selector.choose(state, previous)
+        event["prediction"] = choice
+    elif method == "greedy":
+        choice = previous
+    else:
+        choice = baseline(method, now, previous, seed, replay, len(history))
     if schedule and method in (*LEARNED, "greedy"):
         if dev is None or selector.frozen:
             raise ValueError("trials require a development set and an unfrozen controller")
         trial = compare(solver, batches, dev, cfg, seed)
         event["dev_trial"] = trial
-        if method in LEARNED and trial["label"] is not None:
-            loss = selector.learn(state, trial["label"])
-    if method in LEARNED:
-        choice, event["prob_A"] = selector.choose(state, previous)
-    elif method == "greedy":
-        choice = (event["dev_trial"] or {}).get("label") or previous
-    else:
-        choice = baseline(method, now, previous, seed, replay, len(history))
-    # Fresh mainline draws. No dev outcomes are part of the selector input.
+        last = trial["raw"][cfg.windows[-1]]
+        gains = (last["gain_A"], last["gain_B"])
+        if method == "greedy":
+            choice = trial["label"] or previous
+        else:
+            event["dev_regret"] = max(gains) - last[f"gain_{choice}"]
+            event["correct"] = choice == trial["label"] if trial["label"] is not None else None
+            if trial["label"] is not None:
+                loss = selector.learn(state, trial["label"])
+                event["shuffle_changed_fraction"] = selector.shuffle_changed_fraction
+    # Use only fresh mainline draws. The just-observed gains enter history afterwards.
     main = segment(solver, batches, choice, cfg, seed + 2 * cfg.repeats * (len(batches) + 1))
     after = solver.evaluate(probe)
-    history.append(Change(choice, now, after))
-    event.update(rule=choice, dpo_loss=loss, after=after, updates=main["updates"])
+    history.append(Change(choice, now, after, gains))
+    event.update(rule=choice, preference_loss=loss, after=after, updates=main["updates"])
     return event

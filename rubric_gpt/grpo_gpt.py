@@ -15,7 +15,8 @@
 """Adapted from sitaocheng/DERL's verl fork, core_algos.py.
 
 Changes: standalone tensor kernels, no Ray/registries, device-safe grouping,
-explicit group validation and token-mean reduction. See THIRD_PARTY.md.
+explicit group validation, exact constant handling and token-mean reduction.
+See THIRD_PARTY.md.
 """
 
 from collections import defaultdict
@@ -54,31 +55,32 @@ def compute_grpo_outcome_advantage(
         Returns: `(torch.Tensor)`
             shape is (bs, response_length)
     """
-    if len(index) != len(token_level_rewards):
+    if len(index) != len(token_level_rewards) or not len(index):
         raise ValueError("one group id per trajectory required")
-    scores = token_level_rewards.sum(dim=-1)
+    if epsilon < 0:
+        raise ValueError("epsilon must be nonnegative")
+    rewards = token_level_rewards.detach()
+    if not rewards.is_floating_point() or rewards.dtype in (torch.float16, torch.bfloat16):
+        rewards = rewards.float()
+    scores = rewards.sum(dim=-1)
 
     id2score = defaultdict(list)
-    id2mean = {}
-    id2std = {}
-
     with torch.no_grad():
         bsz = scores.shape[0]
         for i in range(bsz):
-            id2score[index[i]].append(scores[i])
-        for idx in id2score:
-            if len(id2score[idx]) == 1:
+            id2score[index[i]].append(i)
+        for group in id2score.values():
+            if len(group) == 1:
                 raise ValueError("each prompt needs at least two rollouts")
-            elif len(id2score[idx]) > 1:
-                id2mean[idx] = torch.mean(torch.stack(id2score[idx]))
-                id2std[idx] = torch.std(torch.stack(id2score[idx]))
-            else:
-                raise ValueError(f"no score in prompt index: {idx}")
-        for i in range(bsz):
+            values = scores[group]
+            # Center relative to a sample first: equal non-representable scores
+            # (e.g. 1/3 in fp32) then yield exact zero before dividing by std.
+            relative = values - values[0]
+            centered = relative - relative.mean()
             if norm_adv_by_std_in_grpo:
-                scores[i] = (scores[i] - id2mean[index[i]]) / (id2std[index[i]] + epsilon)
-            else:
-                scores[i] = scores[i] - id2mean[index[i]]
+                scale = relative.std() + epsilon
+                centered = centered / torch.where(scale > 0, scale, 1.0)
+            scores[group] = centered
         scores = scores.unsqueeze(-1) * response_mask
 
     return scores, scores

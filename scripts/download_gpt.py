@@ -1,6 +1,7 @@
 """Fetch explicitly selected, versioned assets without executing third-party scripts."""
 
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -33,7 +34,12 @@ CHECKS = {
         "berkeley-function-call-leaderboard/bfcl_eval/data/BFCL_v4_multi_turn_base.json",
         "berkeley-function-call-leaderboard/bfcl_eval/data/BFCL_v4_simple_python.json",
     ],
-    "tau2": ["data/tau2/domains/airline/tasks.json", "data/tau2/domains/retail/tasks.json"],
+    "tau2": [
+        "data/tau2/domains/airline/tasks.json",
+        "data/tau2/domains/airline/db.json",
+        "data/tau2/domains/retail/tasks.json",
+        "data/tau2/domains/retail/db.json",
+    ],
     "cm2": ["pipeline/run.sh", "config_env.sh"],
     "simple-evals": ["healthbench_eval.py"],
     "harnessrl": ["HarnessRL/README.md"],
@@ -59,6 +65,16 @@ def fetch(repo, folder):
         git(folder, "remote", "add", "origin", "https://github.com/" + repo["repo"] + ".git")
         git(folder, "fetch", "--depth=1", "--no-tags", "origin", repo["revision"])
         git(folder, "checkout", "-q", "--detach", "FETCH_HEAD")
+    elif kind == "dataset" and "filename" in repo:
+        from huggingface_hub import hf_hub_download
+
+        hf_hub_download(
+            repo_id=repo["repo"],
+            filename=repo["filename"],
+            revision=repo["revision"],
+            repo_type="dataset",
+            local_dir=folder,
+        )
     elif kind in {"dataset", "model"}:
         from huggingface_hub import snapshot_download
 
@@ -99,6 +115,11 @@ def verify(name, folder, repo):
         config = folder / "config.json"
         if not config.is_file() or not (folder / "tokenizer.json").is_file():
             raise ValueError(f"incomplete tokenizer or config in {folder}")
+        if (
+            name in ("4b", "8b")
+            and json.loads(config.read_text(encoding="utf8")).get("model_type") != "qwen3"
+        ):
+            raise ValueError(f"{name} requires a dense Qwen3 checkpoint. Use a fresh --root.")
         index = folder / "model.safetensors.index.json"
         files = (
             set(json.loads(index.read_text())["weight_map"].values())
@@ -112,6 +133,16 @@ def verify(name, folder, repo):
     if kind in {"model", "dataset"}:
         if (folder / ".rubric_revision").read_text().strip() != repo["revision"]:
             raise ValueError(f"unexpected version in {folder}")
+    if kind == "dataset" and "filename" in repo:
+        file = folder / repo["filename"]
+        if not file.is_file() or file.stat().st_size != repo["size"]:
+            raise ValueError(f"missing or incorrect file size for {file}")
+        digest = hashlib.sha256()
+        with file.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+        if digest.hexdigest() != repo["sha256"]:
+            raise ValueError(f"SHA-256 mismatch for {file}")
     for entry in CHECKS.get(name, []):
         item = folder / entry
         if not item.is_file() or item.stat().st_size == 0:

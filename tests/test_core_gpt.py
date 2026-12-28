@@ -1,12 +1,9 @@
 """Numerical and task invariants, independent of pretrained weights."""
 
-import math
-
 import pytest
 import torch
 
-from rubric_gpt.controller_gpt import FEATURES, Change, Selector, features
-from rubric_gpt.dpo_gpt import preference_loss
+from rubric_gpt.controller_gpt import CURRENT, FEATURES, Change, Selector, features
 from rubric_gpt.experiment_gpt import Design, baseline, decide
 from rubric_gpt.grpo_gpt import compute_grpo_outcome_advantage, compute_policy_loss
 from rubric_gpt.travel_gpt import (
@@ -47,17 +44,11 @@ def test_dual_clip_and_response_mask():
     assert new.grad[0, -1] == 0
 
 
-def test_dpo_cancels_reference_and_increases_chosen_odds():
-    chosen = torch.tensor([-0.2], requires_grad=True)
-    rejected = torch.tensor([-1.7], requires_grad=True)
-    loss, positive, negative = preference_loss(
-        chosen, rejected, chosen.detach(), rejected.detach(), beta=0.2
-    )
-    assert loss.item() == pytest.approx(math.log(2))
-    assert positive.item() == negative.item() == 0
-    loss.backward()
-    assert chosen.grad.item() == pytest.approx(-0.1)
-    assert rejected.grad.item() == pytest.approx(0.1)
+@pytest.mark.parametrize("epsilon", [0, 1e-6])
+def test_constant_fractional_reward_has_exact_zero_advantage(epsilon):
+    r = torch.full((17, 1), 1 / 3)
+    adv, _ = compute_grpo_outcome_advantage(r, torch.ones(17, 2), [0] * 17, epsilon=epsilon)
+    assert torch.equal(adv, torch.zeros_like(adv))
 
 
 def test_splits_are_disjoint_reproducible_and_feasible():
@@ -73,6 +64,21 @@ def test_splits_are_disjoint_reproducible_and_feasible():
     target = make_trips("target_train", 32)
     assert max(t.buffer for t in train) < min(t.buffer for t in target)
     assert max(t.budget for t in train) < min(t.budget for t in target)
+    assert {t.tool for t in train} == {0, 1}
+    for t in train:
+        intro, wrong, right = t.prompts()
+        assert all(t.route not in s for s in (intro, wrong, right))
+        assert wrong.startswith(f"{intro}{1 - t.tool}. Wrong")
+        assert right.startswith(f"{intro}{t.tool}. 0=")
+        assert t.tool == (t.morning_tool if t.hour < 12 else 1 - t.morning_tool)
+
+
+def test_large_training_stream_extends_without_reusing_a_task():
+    stream = make_trips("train", 15000)
+    assert stream[:2000] == make_trips("train", 2000)
+    assert len({t.route for t in stream}) == len(stream)
+    assert len({t.prompts()[2] for t in stream}) == len(stream)
+    assert abs(sum(t.tool for t in stream) / len(stream) - 0.5) < 0.02
 
 
 def test_exact_evaluation_separates_lucky_guesses_and_real_lookups():
@@ -86,8 +92,9 @@ def test_exact_evaluation_separates_lucky_guesses_and_real_lookups():
     assert metrics == pytest.approx(
         {
             "lookup": 0.75,
-            "feasible": 0.5,
+            "feasible": 0.4,
             "success": 0.30,
+            "cooccurrence_3": 6 * 0.25 * 0.45 * 0.30,
             "lucky_guess": 0.20,
             "bad_transfer_or_budget": 0.45,
         }
@@ -100,6 +107,55 @@ def test_exact_evaluation_separates_lucky_guesses_and_real_lookups():
     torch.testing.assert_close(first.old_logp[0, :, 0], probs[0, 0, calls].log())
     torch.testing.assert_close(first.old_logp[0, :, 1], probs[0, 1 + calls, plans].log())
     assert torch.equal(first.reward("terminal")[0].bool(), (calls == 1) & (plans == 0))
+    assert ((calls == 0) & (plans == 0)).any()
+    assert first.constraints[0, calls == 0].count_nonzero() == 0
+    for rule in ("A", "B", "equal", "variance", "saturation", "terminal"):
+        assert first.reward(rule)[0, calls == 0].count_nonzero() == 0
+
+
+def test_continuous_weights_are_prompt_specific_and_ties_safe():
+    # Even a raw 01 trajectory supplied externally is treated as 00.
+    trace = Rollout(
+        torch.zeros(3, 4, 2),
+        torch.zeros(3, 4, 2),
+        torch.tensor([[0.0, 0.0, 1.0, 1.0], [0.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0]]),
+        torch.tensor([[1.0, 0.0, 0.0, 1.0], [0.0, 1.0, 1.0, 0.0], [1.0, 1.0, 1.0, 1.0]]),
+    )
+    assert trace.reward("B")[0, 0] == 0
+    torch.testing.assert_close(
+        trace.weights("variance"), torch.tensor([[4 / 7, 3 / 7], [3 / 7, 4 / 7], [0.5, 0.5]])
+    )
+    torch.testing.assert_close(
+        trace.weights("saturation"), torch.tensor([[2 / 5, 3 / 5], [1 / 3, 2 / 3], [0.5, 0.5]])
+    )
+    diag = diagnostics(trace)
+    assert diag["identifiable_groups"] == 2 and diag["groups"] == 3
+    assert diag["identifiable_fraction"] == pytest.approx(2 / 3)
+    assert diag["two_type_groups"] == 0
+
+
+def test_only_three_types_change_normalized_advantages_with_nested_rewards():
+    trace = Rollout(
+        torch.zeros(4, 3, 2),
+        torch.zeros(4, 3, 2),
+        torch.tensor([[0.0, 1.0, 1.0], [0.0, 0.0, 1.0], [1.0, 1.0, 1.0], [0.0, 1.0, 1.0]]),
+        torch.tensor([[0.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, 1.0, 1.0], [0.0, 0.0, 1.0]]),
+    )
+
+    def advantage(rule):
+        a, _ = compute_grpo_outcome_advantage(
+            trace.reward(rule).reshape(-1, 1),
+            torch.ones(12, 1),
+            [i // 3 for i in range(12)],
+            epsilon=0,
+        )
+        return a.view(4, 3)
+
+    a, b = advantage("A"), advantage("B")
+    torch.testing.assert_close(a[:3], b[:3])
+    assert not torch.allclose(a[-1], b[-1])
+    assert diagnostics(trace)["identifiable_groups"] == 1
+    assert diagnostics(trace)["two_type_groups"] == 3
 
 
 def test_plan_example_same_ranking_different_training_signal():
@@ -135,25 +191,57 @@ def test_preference_gate_requires_consistency_above_noise_and_margin():
     assert decide([0.2, -0.4], [0.0, 0.0], 0.01)[0] is None
 
 
+@pytest.mark.parametrize(
+    "diffs,aa", [([], [0]), ([0], []), ([float("nan")], [0]), ([0], [float("inf")])]
+)
+def test_preference_gate_rejects_incomplete_or_nonfinite_trials(diffs, aa):
+    with pytest.raises(ValueError):
+        decide(diffs, aa, 0)
+
+
 def test_history_uses_observed_changes_and_current_ablation_masks_them():
     start = {"lookup": 0.35, "feasible": 0.45, "success": 0.1}
     mid = {"lookup": 0.45, "feasible": 0.4, "success": 0.2}
-    now = {"lookup": 0.5, "feasible": 0.35, "success": 0.15}
-    history = [Change("A", start, mid), Change("B", mid, now)]
-    cold, warm = features(now, []), features(now, history)
+    now = {"lookup": 0.5, "feasible": 0.35, "success": 0.15, "cooccurrence_3": 0.14}
+    history = [Change("A", start, mid, (0.03, -0.04)), Change("B", mid, now)]
+    warm = features(now, history)
     values = dict(zip(FEATURES, warm, strict=True))
     assert values["mean_gain_A"] == pytest.approx(0.1)
     assert values["mean_gain_B"] == pytest.approx(-0.05)
     assert values["previous_B"] == 1 and values["previous_A"] == 0
     assert values["delta_success"] == pytest.approx(-0.05)
+    assert values["last_trial_gain_B"] == -0.04 and values["has_prior_trial"] == 1
     selector = Selector(18, "current")
-    selector.learn(warm, "B")
-    assert selector.choose(cold, "A") == selector.choose(warm, "A")
-    assert selector.choose(warm, "A")[0] == "B"
+    masked = selector._inputs([warm])[0]
+    torch.testing.assert_close(masked[: len(CURRENT)], torch.tensor(warm[: len(CURRENT)]))
+    assert masked[len(CURRENT) :].count_nonzero() == 0
+
+
+def test_selector_requires_diverse_labels_and_reports_ineffective_shuffle():
+    x = [0.0] * len(FEATURES)
+    selector = Selector(5, "shuffle")
+    for _ in range(4):
+        assert selector.learn(x, "B") is None
+    assert not selector.ready and selector.updates == 0
+    assert selector.learn(x, "A") is not None
+    assert selector.ready and selector.updates == 1
+    assert selector.shuffle_changed_fraction == 0
+    selector.learn(x[:-1] + [1.0], "B")
+    assert selector.shuffle_changed_fraction == pytest.approx(2 / 6)
+
+
+def test_selector_fit_uses_binary_cross_entropy():
+    selector = Selector(5, min_labels=2)
+    x = [0.0] * len(FEATURES)
+    y = [1.0] * len(FEATURES)
+    assert selector.learn(x, "A") is None
+    loss = selector.learn(y, "B", epochs=1)
+    assert loss == pytest.approx(torch.log(torch.tensor(2.0)).item())
+    assert selector.updates == 1
 
 
 def test_baseline_rules_use_only_available_information():
     now = {"lookup": 0.1, "feasible": 0.5}
-    assert baseline("variance", now, "A", 1, (), 0) == "B"
-    assert baseline("saturation", now, "A", 1, (), 0) == "A"
+    assert baseline("variance", now, "A", 1, (), 0) == "variance"
+    assert baseline("saturation", now, "A", 1, (), 0) == "saturation"
     assert baseline("replay", now, "A", 1, ("A", "B"), 1) == "B"

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import torch
 
 RUBRICS = {"A": (2.0, 1.0), "B": (1.0, 2.0), "equal": (1.0, 1.0)}
+DYNAMIC = ("variance", "saturation")
 SPLITS = ("train", "probe", "dev", "test", "target_train", "target_probe", "target_test")
 
 
@@ -20,14 +21,22 @@ class Ticket:
 
 @dataclass(frozen=True)
 class Trip:
+    # Opaque audit identifier. Never include it in the policy's observations.
     route: str
     budget: int
     buffer: int
     tickets: tuple[Ticket, ...]
+    hour: int = 14
+    morning_tool: int = 0
 
-    def lookup(self, called: bool) -> str:
-        if not called:
-            return "No observation."
+    @property
+    def tool(self) -> int:
+        """Token ID within the two available actions for a successful lookup."""
+        return self.morning_tool if self.hour < 12 else 1 - self.morning_tool
+
+    def lookup(self, correct: bool) -> str:
+        if not correct:
+            return "Wrong service window. No timetable."
         return " ".join(
             f"{i}={t.fare}/{t.arrival}/{t.departure}" for i, t in enumerate(self.tickets)
         )
@@ -39,13 +48,17 @@ class Trip:
 
     def prompts(self) -> list[str]:
         intro = (
-            f"Route {self.route}. Budget {self.budget}. Minimum connection {self.buffer} min. "
-            "Choose 0 to guess or 1 to call timetable. Action:"
+            f"Service window: {self.hour:02d}:00. Budget {self.budget}. "
+            f"Minimum connection {self.buffer} min. "
+            f"Use tool {self.morning_tool} before noon, {1 - self.morning_tool} otherwise. "
+            "Select timetable tool. Action:"
         )
         return [intro] + [
-            f"{intro}{a}. {self.lookup(bool(a))} Format index=fare/arrival_min/departure_min. "
+            f"{intro}{a}. {self.lookup(a == self.tool)} "
+            "Format index=fare/arrival_min/departure_min. "
             "Choose one feasible itinerary from 0,1,2. Answer:"
-            for a in (0, 1)
+            # Solver.logp reorders the first decision in exactly this order.
+            for a in (1 - self.tool, self.tool)
         ]
 
 
@@ -69,22 +82,40 @@ def make_trips(split: str, size: int, data_seed: int = 101) -> list[Trip]:
         rng.shuffle(tickets)
         # A bijection hides the split ID and keeps route sets disjoint.
         route = (i * len(SPLITS) + SPLITS.index(split)) * 987731 % 2147483647
-        result.append(Trip(f"{route:010d}", budget, gap, tuple(tickets)))
+        result.append(
+            Trip(f"{route:010d}", budget, gap, tuple(tickets), rng.randrange(24), rng.randrange(2))
+        )
     return result
 
 
 @dataclass(frozen=True)
 class Rollout:
-    actions: torch.Tensor  # batch, group, 2
+    actions: torch.Tensor  # [batch, group, 2], first action is semantic lookup failure/success
     old_logp: torch.Tensor
     evidence: torch.Tensor
     constraints: torch.Tensor
 
+    def criteria(self) -> torch.Tensor:
+        # Apply the prerequisite here too, including externally supplied trajectories.
+        return torch.stack((self.evidence, self.evidence * self.constraints), dim=-1)
+
+    def weights(self, rule: str) -> torch.Tensor:
+        """One row per prompt. Dynamic rules are simple adapters, not paper reproductions."""
+        if rule in DYNAMIC:
+            rate = self.criteria().float().mean(dim=1)
+            weights = rate * (1 - rate) if rule == "variance" else 1 - rate
+            total = weights.sum(-1, keepdim=True)
+            return torch.where(total > 0, weights / total.clamp_min(1e-12), 0.5)
+        pair = (0.0, 1.0) if rule == "terminal" else RUBRICS[rule]
+        weights = self.evidence.new_tensor(pair, dtype=torch.float32)
+        return (weights / weights.sum()).expand(self.evidence.shape[0], -1)
+
     def reward(self, rule: str) -> torch.Tensor:
-        if rule == "terminal":
-            return self.evidence * self.constraints
-        a, b = RUBRICS[rule]
-        return (a * self.evidence + b * self.constraints) / (a + b)
+        return (self.criteria() * self.weights(rule)[:, None, :]).sum(-1)
+
+    def observed_types(self) -> torch.Tensor:
+        kind = self.criteria().sum(-1)
+        return torch.stack([(kind == i).any(-1) for i in range(3)], dim=-1)
 
 
 def chosen_logp(logp: torch.Tensor, actions: torch.Tensor) -> torch.Tensor:
@@ -106,7 +137,8 @@ def sample(logp: torch.Tensor, valid: torch.Tensor, group: int, seed: int) -> Ro
     cdf = probs[rows, call + 1].cumsum(-1)
     plan = (draws[:, :, 1, None] >= cdf[:, :, :-1]).sum(-1)
     actions = torch.stack((call, plan), dim=-1)
-    return Rollout(actions, chosen_logp(logp, actions), call.float(), valid[rows, plan].float())
+    verified = call.bool() & valid[rows, plan].bool()
+    return Rollout(actions, chosen_logp(logp, actions), call.float(), verified.float())
 
 
 @torch.no_grad()
@@ -117,9 +149,14 @@ def assess(logp: torch.Tensor, valid: torch.Tensor) -> dict[str, float]:
     good = mass * valid[:, None, :]
     win = good[:, 1, :].sum(dim=-1)
     lookup = mass[:, 1, :].sum(dim=-1)
-    feasible = good.sum(dim=(1, 2))
+    # Conditional ability given the correct table, regardless of the lookup policy.
+    feasible = (probs[:, 2, :] * valid).sum(-1)
+    # Per-prompt probability of seeing all three nested outcomes in three draws.
+    # A fixed three-draw reference keeps this feature comparable across group sizes.
+    triple = 6 * (1 - lookup) * (lookup - win) * win
     return {
         "success": win.mean().item(),
+        "cooccurrence_3": triple.clamp_min(0).mean().item(),
         "lookup": lookup.mean().item(),
         "feasible": feasible.mean().item(),
         "lucky_guess": good[:, 0, :].sum(-1).mean().item(),
@@ -134,6 +171,10 @@ def diagnostics(batch: Rollout) -> dict:
     # Compare only pairs with distinct, externally checked success.
     outcome = batch.reward("terminal")
     better = outcome[:, :, None] > outcome[:, None, :]
+    # Nested criteria yield only 00, 10, 11. A/B give the same ordering on
+    # all three. Only a group containing ALL three can change advantage direction.
+    observed = batch.observed_types()
+    informative = observed.all(-1)
 
     def accuracy(score):
         diff = score[:, :, None] - score[:, None, :]
@@ -144,6 +185,10 @@ def diagnostics(batch: Rollout) -> dict:
         )
 
     return {
+        "groups": int(len(observed)),
+        "identifiable_groups": int(informative.sum().item()),
+        "identifiable_fraction": informative.float().mean().item(),
+        "two_type_groups": int((observed.sum(-1) == 2).sum().item()),
         "ranking_A": accuracy(a),
         "ranking_B": accuracy(b),
         "pairs": int(better.sum()),

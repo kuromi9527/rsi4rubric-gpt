@@ -1,6 +1,6 @@
 # 基线和验证集的下载与检查
 
-本仓库的 Solver 在合成时刻表上做两次受限选择。以下命令准备外部数据、下载作者代码，并在各自的环境中独立检查。要报告微调后的榜单成绩，仍需为训练出的模型实现各基准的交互格式、推理和评分接口。**不能把本仓库的 `test.success` 当作 BFCL、τ²、HealthBench 或 TravelPlanner 成绩。**
+本仓库的[多轮工具环境](../rubric_gpt/tools_gpt.py)已接入 τ² 的 airline 和 retail 数据库，以及 TravelPlanner 航班表。可按[主实验指南](../README.md)运行本地派生任务。以下命令另行准备官方数据、代码和评估器。**本仓库的 `test.success` 不能当作 BFCL、τ²、HealthBench 或 TravelPlanner 官方成绩。**
 
 ## 在服务器上准备资源
 
@@ -26,7 +26,8 @@ python scripts/download_gpt.py --root "$ASSETS" --check baselines training
 | 别名 | 落盘位置，相对 `$ASSETS` | 检查内容 |
 |---|---|---|
 | `bfcl-v4` | `bfcl-v4/berkeley-function-call-leaderboard/bfcl_eval/data/` | V4 的 simple_python 和 multi_turn_base 题目 |
-| `tau2` | `tau2/data/tau2/domains/` | airline 与 retail 的 tasks.json |
+| `tau2` | `tau2/data/tau2/domains/` | airline 与 retail 的 tasks.json 和 db.json |
+| `travel-flights` | `travel-flights/clean_Flights_2022.csv` | 可选单文件镜像，校验版本、字节数与 SHA-256 |
 | `healthbench` 和 `simple-evals` | `healthbench/healthbench.jsonl` 和 `simple-evals/` | 普通版 JSONL 大小与逐行解析、评测脚本 |
 | `cm2` 和 `cm2-data` | `cm2/` 和 `cm2-data/rl/` | 环境及流水线脚本、训练和验证 Parquet |
 | `travelplanner` 和 `travel-data` | `travelplanner/` 和 `travel-data/` | 代码与请求数据，另需工具数据库 |

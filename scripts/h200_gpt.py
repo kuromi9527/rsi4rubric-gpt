@@ -15,6 +15,7 @@ METHODS = (
     "current",
     "shuffle",
     "equal",
+    "equal_budget",
     "terminal",
     "variance",
     "saturation",
@@ -87,13 +88,20 @@ def commands(args):
         raise ValueError("GPU ids must be unique")
     if args.source and len(args.methods) != 1:
         raise ValueError("provide exactly one method for a source run")
+    profile = PROFILES[args.profile].copy()
+    for flag, value in [("--rounds", args.rounds), ("--every", args.every)]:
+        if value is not None:
+            if value < 1:
+                raise ValueError(f"{flag} must be positive")
+            profile[profile.index(flag) + 1] = str(value)
     seen = set()
     for seed in args.seeds:
         for method in args.methods:
-            if method == "greedy" and args.target:
-                raise ValueError("greedy requires forks")
+            if method in {"greedy", "equal_budget"} and args.target:
+                raise ValueError(f"{method} is for online fork experiments")
             need_prior = method == "replay" or (
-                args.target and method in ("history", "current", "shuffle")
+                (args.target or args.source is not None)
+                and method in ("history", "current", "shuffle")
             )
             if need_prior != bool(args.source):
                 raise ValueError("only replay or a frozen selector needs --source")
@@ -114,13 +122,23 @@ def commands(args):
                     str(args.microbatch),
                     "--lr",
                     str(args.lr),
+                    "--epochs",
+                    str(args.epochs),
+                    "--kl-coef",
+                    str(args.kl_coef),
+                    "--min-labels",
+                    str(args.min_labels),
+                    "--data-seed",
+                    str(args.data_seed),
+                    "--snapshot-every",
+                    str(args.snapshot_every),
                     "--out",
                     str(path),
                     "--method",
                     method,
                     "--seed",
                     str(seed),
-                    *PROFILES[args.profile],
+                    *profile,
                 ]
                 if args.target:
                     cmd.append("--target")
@@ -133,13 +151,20 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--assets", type=Path, default=Path("artifacts"))
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--sizes", nargs="+", choices=["4b", "9b"], default=["4b"])
+    p.add_argument("--sizes", nargs="+", choices=["4b", "8b"], default=["4b"])
     p.add_argument("--profile", choices=PROFILES, default="smoke")
+    p.add_argument("--rounds", type=int, help="override the profile decision count")
+    p.add_argument("--every", type=int, help="override the profile trial interval")
     p.add_argument("--gpus", nargs="+", default=["0"], help="IDs from CUDA_VISIBLE_DEVICES if set")
     p.add_argument("--seeds", nargs="+", type=int, default=[7])
     p.add_argument("--methods", nargs="+", choices=METHODS, default=["history"])
-    p.add_argument("--target", action="store_true")
-    p.add_argument("--source", type=Path)
+    p.add_argument("--target", action="store_true", help="use shifted tasks")
+    p.add_argument("--source", type=Path, help="freeze a selector or replay a schedule")
+    p.add_argument("--epochs", type=int, default=1)
+    p.add_argument("--kl-coef", type=float, default=0.0)
+    p.add_argument("--min-labels", type=int, default=4)
+    p.add_argument("--data-seed", type=int, default=101)
+    p.add_argument("--snapshot-every", type=int, default=0)
     p.add_argument("--microbatch", type=int, default=6)
     p.add_argument("--lr", type=float, default=1e-5)
     p.add_argument("--dry-run", action="store_true")
